@@ -1,0 +1,14 @@
+# Dossiers à ne PAS scanner pour les dépendances (archives, données, sorties)
+Old/
+R/Old/
+Scripts/
+Sources/
+Outputs/
+Figures/
+Rapports/
+Doc/
+
+# Sorties / fichiers non-code
+*.html
+*.csv
+*.RData
