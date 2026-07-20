@@ -38,28 +38,31 @@ dt[, `:=`(age_entry = as.numeric(age_entry), age_out = as.numeric(age_out),
 dt <- dt[is.finite(age_entry) & is.finite(age_out) & age_out > age_entry]
 dt[, py := age_out - age_entry]                           # person-years (age scale)
 
-## 1. Incidence of HCC per 1000 py by factor (non-exclusive), exact Poisson CI
+## 1. Incidence of HCC per 1000 py by mutually-exclusive driver, exact Poisson CI
 inc <- function(d) {
   e <- sum(d$ev_hcc); pt <- sum(d$py); r <- 1000*e/pt
   lo <- 1000*qchisq(.025, 2*e)/2/pt
   hi <- 1000*qchisq(.975, 2*(e+1))/2/pt
   sprintf("%.2f (%.2f-%.2f)", r, lo, hi)
 }
-factors <- list(
-  Overall                  = function(d) rep(TRUE, nrow(d)),
-  `Coded AUD`              = function(d) d$aud,
-  `Liver disease`          = function(d) d$liver,
-  `Metabolic syndrome`     = function(d) d$metab,
-  `No identified driver`   = function(d) !d$aud & !d$liver & !d$metab)
-# Cirrhosis is not listed as a driver: it is a mediator downstream of them.
-inc_tab <- rbindlist(lapply(names(factors), function(nm) {
-  msk <- factors[[nm]](dt)
-  data.table(driver = nm,
-             Overall = inc(dt[msk]),
-             Male    = inc(dt[msk & sex=="Male"]),
-             Female  = inc(dt[msk & sex=="Female"]))
+# Mutually-exclusive driver hierarchy (matches Stage G and the case-mix):
+# a patient with both coded alcohol and viral hepatitis counts as alcohol,
+# not liver disease, so "Liver disease" here means viral/other WITHOUT alcohol.
+dt[, driver_inc := factor(fcase(
+  aud,                   "Coded AUD",
+  !aud & liver,          "Liver disease",
+  !aud & !liver & metab, "Metabolic syndrome",
+  default =              "No identified driver"),
+  levels = c("Coded AUD","Liver disease","Metabolic syndrome","No identified driver"))]
+
+inc_tab <- rbindlist(lapply(c("Overall", levels(dt$driver_inc)), function(nm) {
+  d <- if (nm == "Overall") dt else dt[driver_inc == nm]
+  data.table(driver  = nm,
+             Overall = inc(d),
+             Male    = inc(d[sex == "Male"]),
+             Female  = inc(d[sex == "Female"]))
 }))
-cat("\n--- HCC incidence / 1000 py (95% CI), by driver and sex ---\n")
+cat("\n--- HCC incidence / 1000 py (95% CI), by mutually-exclusive driver and sex ---\n")
 print(inc_tab)
 fwrite(inc_tab, file.path(OUTDIR, "stage_a_incidence.csv"))
 
@@ -149,36 +152,83 @@ if (file.exists(f0)) {
 } else fwrite(flow_step, f0)
 
 ## --- STROBE cohort-flow diagram (needs the full 5-row cascade now on disk) -
-flow_full <- tryCatch(fread(f0), error = function(e) NULL)
+flow_full <- tryCatch(
+  fread(f0),
+  error = function(e)
+    NULL
+)
 if (!is.null(flow_full) && nrow(flow_full) == 5) {
   fl <- copy(flow_full)
-  fl[, label := c("T2D diagnosis codes (E1x)", "T2D only",
-                  "Adults, age >=18", "3-year diagnostic washout",
-                  "Positive follow-up only")]
+  fl[, label := c(
+    "T2D diagnosis codes (E1x)",
+    "T2D only",
+    "Adults, age >=18",
+    "3-year diagnostic washout",
+    "Positive follow-up only"
+  )]
   fl[, step_type := c(rep("source", 4), "analysis")]
   fl[, y := 5:1]
   fl[, excl := c(NA, -diff(n))]
-  fl[, txt := sprintf("%s\nN = %s%s", label, format(n, big.mark=",", trim=TRUE),
-                      fifelse(is.na(n_hcc), "", sprintf("\nHCC = %s", format(n_hcc, big.mark=",", trim=TRUE))))]
-  fl[, excl_txt := fifelse(is.na(excl), "", paste0("-", format(excl, big.mark=",", trim=TRUE)))]
+  fl[, txt := sprintf(
+    "%s\nN = %s%s",
+    label,
+    format(n, big.mark = " ", trim = TRUE),
+    fifelse(is.na(n_hcc), "", sprintf(
+      "\nHCC = %s", format(n_hcc, big.mark = " ", trim = TRUE)
+    ))
+  )]
+  fl[, excl_txt := fifelse(is.na(excl), "", paste0("-", format(
+    excl, big.mark = " ", trim = TRUE
+  )))]
   
   p_flow <- ggplot(fl, aes(x = 1, y = y)) +
-    geom_tile(aes(fill = step_type), width = 3.2, height = 0.78,
-              colour = "grey45", linewidth = .3) +
-    scale_fill_manual(values = c(source = "grey90", analysis = "#9FE1CB"), guide = "none") +
-    geom_text(aes(label = txt), size = 3.1, lineheight = 1.15) +
-    geom_segment(data = fl[-1], aes(x = 1, xend = 1, y = y + 1 - 0.39, yend = y + 0.39),
-                 arrow = arrow(length = unit(2.2, "mm"), type = "closed"),
-                 linewidth = .35, colour = "grey40") +
-    geom_text(data = fl[-1], aes(x = 2.0, y = y + 0.5, label = excl_txt),
-              hjust = 0, size = 2.9, colour = "grey35") +
+    geom_tile(
+      aes(fill = step_type),
+      width = 3.2,
+      height = 0.78,
+      colour = "grey45",
+      linewidth = .3
+    ) +
+    scale_fill_manual(values = c(source = "grey90", analysis = "#9FE1CB"),
+                      guide = "none") +
+    # 1. Ajout de family dans le geom_text principal
+    geom_text(aes(label = txt), size = 3.1, lineheight = 1.15, family = "serif") +
+    geom_segment(
+      data = fl[-1],
+      aes(
+        x = 1,
+        xend = 1,
+        y = y + 1 - 0.39,
+        yend = y + 0.39
+      ),
+      arrow = arrow(length = unit(2.2, "mm"), type = "closed"),
+      linewidth = .35,
+      colour = "grey40"
+    ) +
+    # 2. Ajout de family dans le geom_text des exclusions
+    geom_text(
+      data = fl[-1],
+      aes(x = 2.0, y = y + 0.5, label = excl_txt),
+      hjust = 0,
+      size = 2.9,
+      colour = "grey35",
+      family = "serif"
+    ) +
     xlim(-0.7, 3.0) + ylim(0.3, 5.7) +
-    theme_void()
-  save_fig(p_flow, "Fig_S1_strobe_flow", width = 165, height = 178)
+    theme_void() +
+    # 3. Forcer la police globale dans le thème au cas où des éléments textuels y seraient rajoutés
+    theme(text = element_text(family = "serif"))
+  
+  save_fig(p_flow,
+           "Fig_S1_strobe_flow",
+           width = 165,
+           height = 178)
   cat("\nFig_S1_strobe_flow.jpg written.\n")
 } else {
-  cat("\nSTROBE flow diagram skipped: need all 5 cascade rows in stage_0_flow.csv\n",
-      "(run Stage 0 fresh, without clearing Outputs/, then Stage A).\n")
+  cat(
+    "\nSTROBE flow diagram skipped: need all 5 cascade rows in stage_0_flow.csv\n",
+    "(run Stage 0 fresh, without clearing Outputs/, then Stage A).\n"
+  )
 }
 
 dt[, py := age_out - age_entry]

@@ -1,0 +1,1272 @@
+{
+  "stage_0": {
+    "flow": [
+      {
+        "step": "Diabetes-code population (input file)",
+        "n": 3955245,
+        "n_hcc": {}
+      },
+      {
+        "step": "T2D only (excl. type 1 / other diabetes)",
+        "n": 2909441,
+        "n_hcc": {}
+      },
+      {
+        "step": "Adults (age >= 18)",
+        "n": 2883684,
+        "n_hcc": {}
+      },
+      {
+        "step": "3-year washout (excl. progression <=2013)",
+        "n": 2861997,
+        "n_hcc": 17646
+      }
+    ],
+    "n_cohort": 2861997,
+    "n_hcc": 17646,
+    "pct_hcc": 0.617,
+    "pct_aud": 6.81,
+    "pct_metab": 42.95,
+    "pct_cirrhosis": 1.945,
+    "pct_cirrhosis_any": 2.625,
+    "median_wcci": 5
+  },
+  "_meta": {
+    "updated": "2026-07-19 11:06:00.621433",
+    "stage_0_at": "2026-07-12 21:53:49.707356",
+    "stage_a_at": "2026-07-16 14:02:55.969623",
+    "stage_b_at": "2026-07-12 21:56:21.326851",
+    "stage_c_at": "2026-07-12 21:56:49.187409",
+    "stage_d_at": "2026-07-12 21:57:31.249038",
+    "stage_e_at": "2026-07-19 11:06:00.625489",
+    "stage_f_at": "2026-07-12 22:07:47.130002",
+    "stage_g_at": "2026-07-12 22:13:42.411209"
+  },
+  "stage_a": {
+    "incidence": [
+      {
+        "driver": "Overall",
+        "Overall": "1.18 (1.16-1.20)",
+        "Male": "1.81 (1.78-1.84)",
+        "Female": "0.39 (0.37-0.41)"
+      },
+      {
+        "driver": "Coded AUD",
+        "Overall": "8.23 (8.06-8.41)",
+        "Male": "9.37 (9.16-9.59)",
+        "Female": "3.65 (3.39-3.93)"
+      },
+      {
+        "driver": "Liver disease",
+        "Overall": "5.49 (5.20-5.79)",
+        "Male": "6.92 (6.48-7.38)",
+        "Female": "3.67 (3.31-4.05)"
+      },
+      {
+        "driver": "Metabolic syndrome",
+        "Overall": "0.47 (0.45-0.48)",
+        "Male": "0.69 (0.66-0.72)",
+        "Female": "0.20 (0.19-0.22)"
+      },
+      {
+        "driver": "No identified driver",
+        "Overall": "0.45 (0.43-0.47)",
+        "Male": "0.68 (0.65-0.71)",
+        "Female": "0.20 (0.18-0.21)"
+      }
+    ],
+    "case_mix": [
+      {
+        "driver": "Alcohol (coded)",
+        "n": 8193,
+        "pct": 56
+      },
+      {
+        "driver": "Metabolic only (MASLD)",
+        "n": 2628,
+        "pct": 18
+      },
+      {
+        "driver": "None identified",
+        "n": 2493,
+        "pct": 17
+      },
+      {
+        "driver": "Liver disease (viral/other)",
+        "n": 1324,
+        "pct": 9
+      }
+    ],
+    "table1": [
+      {
+        "Variable": "N",
+        "Overall": "2,349,076",
+        "Alcohol (coded)": "174,978",
+        "Liver disease (viral/other)": "42,593",
+        "Metabolic only (MASLD)": "992,382",
+        "None identified": "1,139,123",
+        "max|SMD|": ""
+      },
+      {
+        "Variable": "Age at inclusion, median [IQR]",
+        "Overall": "67 [58-77]",
+        "Alcohol (coded)": "62 [54-69]",
+        "Liver disease (viral/other)": "67 [57-77]",
+        "Metabolic only (MASLD)": "67 [59-76]",
+        "None identified": "69 [58-79]",
+        "max|SMD|": "0.44"
+      },
+      {
+        "Variable": "Female sex",
+        "Overall": "1,061,727 (45.2%)",
+        "Alcohol (coded)": "34,431 (19.7%)",
+        "Liver disease (viral/other)": "18,830 (44.2%)",
+        "Metabolic only (MASLD)": "464,620 (46.8%)",
+        "None identified": "543,846 (47.7%)",
+        "max|SMD|": "0.62"
+      },
+      {
+        "Variable": "Smoking",
+        "Overall": "297,127 (12.6%)",
+        "Alcohol (coded)": "76,720 (43.8%)",
+        "Liver disease (viral/other)": "5,333 (12.5%)",
+        "Metabolic only (MASLD)": "135,253 (13.6%)",
+        "None identified": "79,821 (7.0%)",
+        "max|SMD|": "0.93"
+      },
+      {
+        "Variable": "Obesity",
+        "Overall": "821,283 (35.0%)",
+        "Alcohol (coded)": "70,211 (40.1%)",
+        "Liver disease (viral/other)": "14,893 (35.0%)",
+        "Metabolic only (MASLD)": "623,131 (62.8%)",
+        "None identified": "113,048 (9.9%)",
+        "max|SMD|": "1.32"
+      },
+      {
+        "Variable": "Hypertension",
+        "Overall": "1,725,701 (73.5%)",
+        "Alcohol (coded)": "131,279 (75.0%)",
+        "Liver disease (viral/other)": "31,886 (74.9%)",
+        "Metabolic only (MASLD)": "953,434 (96.1%)",
+        "None identified": "609,102 (53.5%)",
+        "max|SMD|": "1.13"
+      },
+      {
+        "Variable": "Hyperlipaemia",
+        "Overall": "864,807 (36.8%)",
+        "Alcohol (coded)": "71,414 (40.8%)",
+        "Liver disease (viral/other)": "15,109 (35.5%)",
+        "Metabolic only (MASLD)": "710,106 (71.6%)",
+        "None identified": "68,178 (6.0%)",
+        "max|SMD|": "1.82"
+      },
+      {
+        "Variable": "Metabolic syndrome",
+        "Overall": "1,104,245 (47.0%)",
+        "Alcohol (coded)": "91,980 (52.6%)",
+        "Liver disease (viral/other)": "19,883 (46.7%)",
+        "Metabolic only (MASLD)": "992,382 (100.0%)",
+        "None identified": "0 (0.0%)",
+        "max|SMD|": "1.51"
+      },
+      {
+        "Variable": "Viral hepatitis (B/C/D)",
+        "Overall": "18,037 (0.8%)",
+        "Alcohol (coded)": "4,338 (2.5%)",
+        "Liver disease (viral/other)": "13,699 (32.2%)",
+        "Metabolic only (MASLD)": "0 (0.0%)",
+        "None identified": "0 (0.0%)",
+        "max|SMD|": "0.97"
+      },
+      {
+        "Variable": "Other chronic liver disease",
+        "Overall": "34,583 (1.5%)",
+        "Alcohol (coded)": "5,305 (3.0%)",
+        "Liver disease (viral/other)": "29,278 (68.7%)",
+        "Metabolic only (MASLD)": "0 (0.0%)",
+        "None identified": "0 (0.0%)",
+        "max|SMD|": "2.10"
+      },
+      {
+        "Variable": "Cirrhosis",
+        "Overall": "67,705 (2.9%)",
+        "Alcohol (coded)": "44,649 (25.5%)",
+        "Liver disease (viral/other)": "5,166 (12.1%)",
+        "Metabolic only (MASLD)": "9,750 (1.0%)",
+        "None identified": "8,140 (0.7%)",
+        "max|SMD|": "0.79"
+      },
+      {
+        "Variable": "Charlson index, median [IQR]",
+        "Overall": "5 [3-8]",
+        "Alcohol (coded)": "6 [4-9]",
+        "Liver disease (viral/other)": "7 [4-10]",
+        "Metabolic only (MASLD)": "5 [4-8]",
+        "None identified": "5 [3-7]",
+        "max|SMD|": "0.52"
+      },
+      {
+        "Variable": "High deprivation (FDep Q4-Q5)",
+        "Overall": "1,017,964 (48.2%)",
+        "Alcohol (coded)": "79,257 (49.9%)",
+        "Liver disease (viral/other)": "18,142 (46.4%)",
+        "Metabolic only (MASLD)": "453,410 (50.1%)",
+        "None identified": "467,155 (46.3%)",
+        "max|SMD|": "0.08"
+      },
+      {
+        "Variable": "Follow-up, years, median [IQR]",
+        "Overall": "5 [3-8]",
+        "Alcohol (coded)": "6 [4-8]",
+        "Liver disease (viral/other)": "6 [3-8]",
+        "Metabolic only (MASLD)": "6 [4-8]",
+        "None identified": "5 [3-7]",
+        "max|SMD|": "0.32"
+      },
+      {
+        "Variable": "HCC (outcome)",
+        "Overall": "14,638 (0.6%)",
+        "Alcohol (coded)": "8,193 (4.7%)",
+        "Liver disease (viral/other)": "1,324 (3.1%)",
+        "Metabolic only (MASLD)": "2,628 (0.3%)",
+        "None identified": "2,493 (0.2%)",
+        "max|SMD|": "0.29"
+      },
+      {
+        "Variable": "Death",
+        "Overall": "443,707 (18.9%)",
+        "Alcohol (coded)": "47,445 (27.1%)",
+        "Liver disease (viral/other)": "12,416 (29.2%)",
+        "Metabolic only (MASLD)": "167,073 (16.8%)",
+        "None identified": "216,773 (19.0%)",
+        "max|SMD|": "0.30"
+      }
+    ],
+    "n_analytic": 2349076,
+    "n_hcc": 14638,
+    "restriction": {
+      "n_before": 2861997,
+      "n_after": 2349076,
+      "dropped": 512921,
+      "pct_dropped": 17.9
+    }
+  },
+  "stage_b": {
+    "viral_sensitivity": [
+      {
+        "stratum": "Overall",
+        "n_nonAUD": 6445,
+        "n_nonAUD_nonviral": 5684,
+        "pct_viral_in_nonAUD": 11.8,
+        "pi_upper_all": 0.4317,
+        "all_lo": 0.3374,
+        "all_hi": 0.4602,
+        "pi_upper_nonviral": 0.2912,
+        "nv_lo": 0.1641,
+        "nv_hi": 0.346,
+        "viral_gap": 0.1405
+      },
+      {
+        "stratum": "Male",
+        "n_nonAUD": 5017,
+        "n_nonAUD_nonviral": 4515,
+        "pct_viral_in_nonAUD": 10,
+        "pi_upper_all": 0.4147,
+        "all_lo": 0.291,
+        "all_hi": 0.4324,
+        "pi_upper_nonviral": 0.1804,
+        "nv_lo": 0.0825,
+        "nv_hi": 0.2889,
+        "viral_gap": 0.2342
+      },
+      {
+        "stratum": "Female",
+        "n_nonAUD": 1428,
+        "n_nonAUD_nonviral": 1169,
+        "pct_viral_in_nonAUD": 18.1,
+        "pi_upper_all": 0.4912,
+        "all_lo": 0.2173,
+        "all_hi": 0.5506,
+        "pi_upper_nonviral": 0.4582,
+        "nv_lo": 0.1827,
+        "nv_hi": 0.4952,
+        "viral_gap": 0.033
+      }
+    ]
+  },
+  "stage_c": {
+    "pu": [
+      {
+        "sex": "Male",
+        "n_nonaud": 5017,
+        "n_aud": 7468,
+        "c_sex": 0.3772,
+        "c_lo": 0.3699,
+        "c_hi": 0.3829,
+        "pi_C": 0.4449,
+        "pi_C_lo": 0.4336,
+        "pi_C_hi": 0.4549
+      },
+      {
+        "sex": "Female",
+        "n_nonaud": 1428,
+        "n_aud": 725,
+        "c_sex": 0.231,
+        "c_lo": 0.2164,
+        "c_hi": 0.247,
+        "pi_C": 0.4462,
+        "pi_C_lo": 0.4264,
+        "pi_C_hi": 0.4682
+      }
+    ],
+    "hidden_band": [
+      {
+        "sex": "Female",
+        "hidden_lower": 0.111,
+        "hidden_pi_C": 0.446,
+        "c_sex": 0.231,
+        "ehat_overlap": 0.618
+      },
+      {
+        "sex": "Male",
+        "hidden_lower": 0.111,
+        "hidden_pi_C": 0.445,
+        "c_sex": 0.377,
+        "ehat_overlap": 0.636
+      }
+    ],
+    "drift_lower": 0.111
+  },
+  "stage_d": {
+    "phenotype_profile": [
+      {
+        "grp": "Hidden sAUD",
+        "n": 2871,
+        "age": "71 [65-77]",
+        "cirr": 63.9,
+        "decomp_any": 8.4,
+        "liver": 33,
+        "chB": 5.9,
+        "chC": 16.6,
+        "chD": 0.8,
+        "other_liver": 12.7,
+        "smoke": 26.3,
+        "obes": 42.3,
+        "htn": 82.5,
+        "lipid": 33.3,
+        "viral": 21.5
+      },
+      {
+        "grp": "Residual non-AUD",
+        "n": 3574,
+        "age": "77 [71-83]",
+        "cirr": 0.3,
+        "decomp_any": 0,
+        "liver": 10.6,
+        "chB": 1.1,
+        "chC": 2.8,
+        "chD": 0.2,
+        "other_liver": 6.7,
+        "smoke": 0.7,
+        "obes": 29.5,
+        "htn": 79.2,
+        "lipid": 35.9,
+        "viral": 4
+      },
+      {
+        "grp": "Coded AUD",
+        "n": 8193,
+        "age": "69 [63-74]",
+        "cirr": 89,
+        "decomp_any": 18.1,
+        "liver": 14.1,
+        "chB": 2.5,
+        "chC": 6.1,
+        "chD": 0.4,
+        "other_liver": 6.9,
+        "smoke": 29,
+        "obes": 42.5,
+        "htn": 78.6,
+        "lipid": 33.4,
+        "viral": 7.9
+      }
+    ],
+    "alcohol_viral_xtab": [
+      {
+        "alc3": "coded_AUD",
+        "viral_neg": 7548,
+        "viral_pos": 645
+      },
+      {
+        "alc3": "hidden_alcohol",
+        "viral_neg": 2253,
+        "viral_pos": 618
+      },
+      {
+        "alc3": "no_alcohol_signal",
+        "viral_neg": 3431,
+        "viral_pos": 143
+      }
+    ],
+    "cohort_driver3": [
+      {
+        "driver3": "Hidden sAUD candidate",
+        "N": 300337
+      },
+      {
+        "driver3": "Residual non-AUD",
+        "N": 1873761
+      },
+      {
+        "driver3": "Coded AUD",
+        "N": 174978
+      }
+    ],
+    "HR_phenotype": [
+      {
+        "model": "Unadjusted (cirrhosis/decomp excluded, as mediators)",
+        "label": "Hidden sAUD candidate (vs residual non-AUD)",
+        "HR": 7.4201,
+        "lo95": 7.0051,
+        "hi95": 7.8597
+      },
+      {
+        "model": "Unadjusted (cirrhosis/decomp excluded, as mediators)",
+        "label": "Coded AUD (vs residual non-AUD)",
+        "HR": 26.2951,
+        "lo95": 25.1773,
+        "hi95": 27.4626
+      },
+      {
+        "model": "Sensitivity: adjusted for cirrhosis + decompensation",
+        "label": "Hidden sAUD candidate (vs residual non-AUD)",
+        "HR": 2.122,
+        "lo95": 1.9876,
+        "hi95": 2.2654
+      },
+      {
+        "model": "Sensitivity: adjusted for cirrhosis + decompensation",
+        "label": "Coded AUD (vs residual non-AUD)",
+        "HR": 4.5518,
+        "lo95": 4.2659,
+        "hi95": 4.857
+      }
+    ],
+    "shrinkage_pct": 62
+  },
+  "stage_e": {
+    "AF": [
+      {
+        "model": "Naive (coded AUD only)",
+        "estimand": "alcohol",
+        "est": 0.5107,
+        "mc_sd": null
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "estimand": "liver",
+        "est": 0.1239,
+        "mc_sd": null
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "alcohol",
+        "est": 0.549,
+        "mc_sd": 0.014
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "liver",
+        "est": 0.1374,
+        "mc_sd": 0.0067
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "alcohol",
+        "est": 0.6523,
+        "mc_sd": 0.0086
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "liver",
+        "est": 0.1381,
+        "mc_sd": 0.0045
+      }
+    ],
+    "HR": [
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "term": "Alcohol",
+        "HR": 7.8124,
+        "lo95": 6.9581,
+        "hi95": 8.7716
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "term": "Alcohol",
+        "HR": 6.7242,
+        "lo95": 5.9578,
+        "hi95": 7.5892
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "term": "Alcohol",
+        "HR": 14.8339,
+        "lo95": 14.2653,
+        "hi95": 15.4252
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "term": "Concomitant liver-related risk factors (viral B/C/D or other)",
+        "HR": 9.767,
+        "lo95": 7.9864,
+        "hi95": 11.9445
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "term": "Concomitant liver-related risk factors (viral B/C/D or other)",
+        "HR": 7.9131,
+        "lo95": 5.7558,
+        "hi95": 10.8788
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "term": "Concomitant liver-related risk factors (viral B/C/D or other)",
+        "HR": 10.9391,
+        "lo95": 10.2911,
+        "hi95": 11.6279
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "term": "Alcohol x liver-related risk factors (interaction)",
+        "HR": 0.4083,
+        "lo95": 0.3136,
+        "hi95": 0.5316
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "term": "Alcohol x liver-related risk factors (interaction)",
+        "HR": 0.608,
+        "lo95": 0.4276,
+        "hi95": 0.8646
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "term": "Alcohol x liver-related risk factors (interaction)",
+        "HR": 0.2691,
+        "lo95": 0.2467,
+        "hi95": 0.2935
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "term": "Smoking",
+        "HR": 0.5782,
+        "lo95": 0.5141,
+        "hi95": 0.6503
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "term": "Smoking",
+        "HR": 0.5168,
+        "lo95": 0.4621,
+        "hi95": 0.578
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "term": "Smoking",
+        "HR": 0.6155,
+        "lo95": 0.5898,
+        "hi95": 0.6423
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "term": "Metabolic syndrome",
+        "HR": 0.7593,
+        "lo95": 0.6815,
+        "hi95": 0.8461
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "term": "Metabolic syndrome",
+        "HR": 0.759,
+        "lo95": 0.6884,
+        "hi95": 0.8368
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "term": "Metabolic syndrome",
+        "HR": 0.7569,
+        "lo95": 0.7323,
+        "hi95": 0.7823
+      }
+    ],
+    "burden": [
+      {
+        "category": "Alcohol, coded",
+        "n": 8193,
+        "pct": 56
+      },
+      {
+        "category": "Alcohol, hidden",
+        "n": 2319,
+        "pct": 15.8
+      },
+      {
+        "category": "Liver disease (viral/other)",
+        "n": 543,
+        "pct": 3.7
+      },
+      {
+        "category": "Metabolic only (MASLD)",
+        "n": 1745,
+        "pct": 11.9
+      },
+      {
+        "category": "None identified",
+        "n": 1838,
+        "pct": 12.6
+      }
+    ],
+    "interaction_cs": [
+      {
+        "outcome": "HCC",
+        "term": "Alcohol x viral hepatitis",
+        "HR": 0.2338,
+        "lo95": 0.2092,
+        "hi95": 0.2613,
+        "p": 0
+      },
+      {
+        "outcome": "decomp",
+        "term": "Alcohol x viral hepatitis",
+        "HR": 0.1447,
+        "lo95": 0.1291,
+        "hi95": 0.1621,
+        "p": 0
+      },
+      {
+        "outcome": "HCC",
+        "term": "Alcohol x other liver disease",
+        "HR": 0.3745,
+        "lo95": 0.3321,
+        "hi95": 0.4223,
+        "p": 0
+      },
+      {
+        "outcome": "decomp",
+        "term": "Alcohol x other liver disease",
+        "HR": 0.2648,
+        "lo95": 0.2398,
+        "hi95": 0.2925,
+        "p": 0
+      }
+    ],
+    "interaction_viral_split": [
+      {
+        "outcome": "HCC",
+        "term": "Alcohol x HCV",
+        "HR": 0.2228,
+        "lo95": 0.1965,
+        "hi95": 0.2525,
+        "p": 0,
+        "n_exposed": 3222
+      },
+      {
+        "outcome": "decomp",
+        "term": "Alcohol x HCV",
+        "HR": 0.1278,
+        "lo95": 0.1121,
+        "hi95": 0.1457,
+        "p": 0,
+        "n_exposed": 3222
+      },
+      {
+        "outcome": "HCC",
+        "term": "Alcohol x HBV/HDV",
+        "HR": 0.2525,
+        "lo95": 0.2026,
+        "hi95": 0.3147,
+        "p": 0,
+        "n_exposed": 1116
+      },
+      {
+        "outcome": "decomp",
+        "term": "Alcohol x HBV/HDV",
+        "HR": 0.1972,
+        "lo95": 0.1585,
+        "hi95": 0.2453,
+        "p": 0,
+        "n_exposed": 1116
+      },
+      {
+        "outcome": "HCC",
+        "term": "Alcohol x other liver disease",
+        "HR": 0.3748,
+        "lo95": 0.3324,
+        "hi95": 0.4227,
+        "p": 0,
+        "n_exposed": 5305
+      },
+      {
+        "outcome": "decomp",
+        "term": "Alcohol x other liver disease",
+        "HR": 0.2648,
+        "lo95": 0.2397,
+        "hi95": 0.2924,
+        "p": 0,
+        "n_exposed": 5305
+      }
+    ],
+    "routing": [
+      {
+        "cell4": "A-L-",
+        "n": 2131505,
+        "HCC": 5121,
+        "decomp": 5123,
+        "death": 378095,
+        "censor": 1743166,
+        "any_liver": 10244,
+        "pct_routed_to_decomp": 50,
+        "pct_HCC": 0.2,
+        "pct_decomp": 0.2,
+        "pct_death": 17.7,
+        "pct_censor": 81.8
+      },
+      {
+        "cell4": "A+L-",
+        "n": 165532,
+        "HCC": 7037,
+        "decomp": 14734,
+        "death": 32653,
+        "censor": 111108,
+        "any_liver": 21771,
+        "pct_routed_to_decomp": 67.7,
+        "pct_HCC": 4.3,
+        "pct_decomp": 8.9,
+        "pct_death": 19.7,
+        "pct_censor": 67.1
+      },
+      {
+        "cell4": "A-L+",
+        "n": 42593,
+        "HCC": 1324,
+        "decomp": 1314,
+        "death": 11060,
+        "censor": 28895,
+        "any_liver": 2638,
+        "pct_routed_to_decomp": 49.8,
+        "pct_HCC": 3.1,
+        "pct_decomp": 3.1,
+        "pct_death": 26,
+        "pct_censor": 67.8
+      },
+      {
+        "cell4": "A+L+",
+        "n": 9446,
+        "HCC": 1156,
+        "decomp": 1641,
+        "death": 1651,
+        "censor": 4998,
+        "any_liver": 2797,
+        "pct_routed_to_decomp": 58.7,
+        "pct_HCC": 12.2,
+        "pct_decomp": 17.4,
+        "pct_death": 17.5,
+        "pct_censor": 52.9
+      }
+    ],
+    "reri": [
+      {
+        "outcome": "HCC",
+        "HR_alc_only": 15.19,
+        "HR_liver_only": 10.97,
+        "HR_both": 46.03,
+        "RERI": 20.87,
+        "RERI_lo": 18,
+        "RERI_hi": 23.75
+      },
+      {
+        "outcome": "decomp",
+        "HR_alc_only": 27.42,
+        "HR_liver_only": 7.45,
+        "HR_both": 36.93,
+        "RERI": 3.06,
+        "RERI_lo": 1.14,
+        "RERI_hi": 4.99
+      }
+    ],
+    "finegray": [
+      {
+        "model": "Fine-Gray subdistribution (HCC; death as competing cause)",
+        "term": "alcTRUE:viralTRUE",
+        "sHR": 0.188,
+        "lo95": 0.168,
+        "hi95": 0.21
+      },
+      {
+        "model": "Fine-Gray subdistribution (HCC; death as competing cause)",
+        "term": "alcTRUE:otherTRUE",
+        "sHR": 0.38,
+        "lo95": 0.337,
+        "hi95": 0.428
+      }
+    ],
+    "risk_set": {
+      "N": 2349076,
+      "HCC": 14638,
+      "decomp": 22812,
+      "death": 423459,
+      "censor": 1888167
+    },
+    "hidden_lower": 0.111,
+    "hidden_upper": 0.261
+  },
+  "stage_f": {
+    "HR_timevarying": [
+      {
+        "model": "Primary (mediators excluded)",
+        "term": "aud_tvTRUE",
+        "label": "AUD (time-varying, as coded)",
+        "HR": 6.6238,
+        "lo95": 6.3809,
+        "hi95": 6.8759
+      },
+      {
+        "model": "Primary (mediators excluded)",
+        "term": "sAUD_candidateTRUE",
+        "label": "sAUD candidate (baseline, additive)",
+        "HR": 6.4998,
+        "lo95": 6.2198,
+        "hi95": 6.7923
+      },
+      {
+        "model": "Primary (mediators excluded)",
+        "term": "liverTRUE",
+        "label": "Liver disease",
+        "HR": 4.0476,
+        "lo95": 3.8656,
+        "hi95": 4.2381
+      },
+      {
+        "model": "Primary (mediators excluded)",
+        "term": "metabTRUE",
+        "label": "Metabolic syndrome",
+        "HR": 0.7849,
+        "lo95": 0.759,
+        "hi95": 0.8116
+      },
+      {
+        "model": "Sensitivity (cirrhosis + decomp adjusted)",
+        "term": "aud_tvTRUE",
+        "label": "AUD (time-varying, as coded)",
+        "HR": 1.6042,
+        "lo95": 1.53,
+        "hi95": 1.6819
+      },
+      {
+        "model": "Sensitivity (cirrhosis + decomp adjusted)",
+        "term": "sAUD_candidateTRUE",
+        "label": "sAUD candidate (baseline, additive)",
+        "HR": 0.9271,
+        "lo95": 0.8847,
+        "hi95": 0.9716
+      },
+      {
+        "model": "Sensitivity (cirrhosis + decomp adjusted)",
+        "term": "liverTRUE",
+        "label": "Liver disease",
+        "HR": 2.5005,
+        "lo95": 2.3885,
+        "hi95": 2.6178
+      },
+      {
+        "model": "Sensitivity (cirrhosis + decomp adjusted)",
+        "term": "metabTRUE",
+        "label": "Metabolic syndrome",
+        "HR": 0.8884,
+        "lo95": 0.8591,
+        "hi95": 0.9187
+      },
+      {
+        "model": "Sensitivity (cirrhosis + decomp adjusted)",
+        "term": "cirrTRUE",
+        "label": "Cirrhosis",
+        "HR": 61.209,
+        "lo95": 57.9875,
+        "hi95": 64.6094
+      },
+      {
+        "model": "Sensitivity (cirrhosis + decomp adjusted)",
+        "term": "decompTRUE",
+        "label": "Decompensated cirrhosis",
+        "HR": 0.3477,
+        "lo95": 0.3297,
+        "hi95": 0.3667
+      }
+    ],
+    "calibration": [
+      {
+        "pgrp": 1,
+        "n": 227297,
+        "predicted": 0.079,
+        "observed": 0.0029,
+        "obs_lo": 0.0026,
+        "obs_hi": 0.0032,
+        "gap": 0.0761
+      },
+      {
+        "pgrp": 2,
+        "n": 227293,
+        "predicted": 0.127,
+        "observed": 0.0045,
+        "obs_lo": 0.0042,
+        "obs_hi": 0.0048,
+        "gap": 0.1224
+      },
+      {
+        "pgrp": 3,
+        "n": 227295,
+        "predicted": 0.1662,
+        "observed": 0.0062,
+        "obs_lo": 0.0058,
+        "obs_hi": 0.0066,
+        "gap": 0.16
+      },
+      {
+        "pgrp": 4,
+        "n": 227295,
+        "predicted": 0.2187,
+        "observed": 0.008,
+        "obs_lo": 0.0076,
+        "obs_hi": 0.0084,
+        "gap": 0.2107
+      },
+      {
+        "pgrp": 5,
+        "n": 227295,
+        "predicted": 0.2784,
+        "observed": 0.0116,
+        "obs_lo": 0.0111,
+        "obs_hi": 0.0121,
+        "gap": 0.2668
+      },
+      {
+        "pgrp": 6,
+        "n": 227295,
+        "predicted": 0.3398,
+        "observed": 0.0156,
+        "obs_lo": 0.015,
+        "obs_hi": 0.0162,
+        "gap": 0.3242
+      },
+      {
+        "pgrp": 7,
+        "n": 227296,
+        "predicted": 0.4063,
+        "observed": 0.0193,
+        "obs_lo": 0.0187,
+        "obs_hi": 0.02,
+        "gap": 0.387
+      },
+      {
+        "pgrp": 8,
+        "n": 227294,
+        "predicted": 0.4866,
+        "observed": 0.0273,
+        "obs_lo": 0.0266,
+        "obs_hi": 0.0281,
+        "gap": 0.4592
+      },
+      {
+        "pgrp": 9,
+        "n": 227295,
+        "predicted": 0.6154,
+        "observed": 0.0478,
+        "obs_lo": 0.0469,
+        "obs_hi": 0.0488,
+        "gap": 0.5676
+      },
+      {
+        "pgrp": 10,
+        "n": 227295,
+        "predicted": 0.8254,
+        "observed": 0.1401,
+        "obs_lo": 0.1386,
+        "obs_hi": 0.1417,
+        "gap": 0.6853
+      }
+    ],
+    "time_to_aud": [
+      {
+        "grp": "Residual non-AUD",
+        "time": 2,
+        "pct_coded": 0.4618
+      },
+      {
+        "grp": "Residual non-AUD",
+        "time": 5,
+        "pct_coded": 1.8159
+      },
+      {
+        "grp": "Residual non-AUD",
+        "time": 8,
+        "pct_coded": 3.3192
+      },
+      {
+        "grp": "sAUD candidate",
+        "time": 2,
+        "pct_coded": 3.3835
+      },
+      {
+        "grp": "sAUD candidate",
+        "time": 5,
+        "pct_coded": 12.6879
+      },
+      {
+        "grp": "sAUD candidate",
+        "time": 8,
+        "pct_coded": 20.7213
+      }
+    ],
+    "harrell_C": 0.808,
+    "harrell_C_ci": [
+      0.806,
+      0.809
+    ],
+    "calib_slope": 0.86,
+    "calib_slope_ci": [
+      0.855,
+      0.864
+    ],
+    "logrank_chisq": 98030.3,
+    "primary_sAUD_aHR": [
+      6.5,
+      6.22,
+      6.79
+    ],
+    "sensitivity_sAUD_aHR": [
+      0.93,
+      0.88,
+      0.97
+    ]
+  },
+  "stage_g": {
+    "disposition_by_driver": [
+      {
+        "driver3": "Residual non-AUD",
+        "censor": 1540748,
+        "HCC": 3574,
+        "decomp": 6,
+        "death": 329433,
+        "N": 1873761,
+        "pct_HCC": 0.2,
+        "pct_decomp": 0,
+        "pct_death": 17.6,
+        "pct_censor": 82.2
+      },
+      {
+        "driver3": "Hidden sAUD candidate",
+        "censor": 231313,
+        "HCC": 2871,
+        "decomp": 6431,
+        "death": 59722,
+        "N": 300337,
+        "pct_HCC": 1,
+        "pct_decomp": 2.1,
+        "pct_death": 19.9,
+        "pct_censor": 77
+      },
+      {
+        "driver3": "Coded AUD",
+        "censor": 116106,
+        "HCC": 8193,
+        "decomp": 16375,
+        "death": 34304,
+        "N": 174978,
+        "pct_HCC": 4.7,
+        "pct_decomp": 9.4,
+        "pct_death": 19.6,
+        "pct_censor": 66.4
+      }
+    ],
+    "routing_OR": [
+      {
+        "term": "driver3Coded AUD",
+        "OR": 0.8121,
+        "2.5 %": 0.7674,
+        "97.5 %": 0.8595
+      }
+    ],
+    "AF_decomp": [
+      {
+        "model": "Naive (coded AUD only)",
+        "estimand": "alcohol",
+        "est": 0.6793,
+        "mc_sd": {}
+      },
+      {
+        "model": "Naive (coded AUD only)",
+        "estimand": "liver",
+        "est": 0.0676,
+        "mc_sd": {}
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "alcohol",
+        "est": 0.7845,
+        "mc_sd": 0.0077
+      },
+      {
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "liver",
+        "est": 0.0704,
+        "mc_sd": 0.0045
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "alcohol",
+        "est": {},
+        "mc_sd": {}
+      },
+      {
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "liver",
+        "est": 0.0677,
+        "mc_sd": 0.0035
+      }
+    ],
+    "AF_comparison": [
+      {
+        "outcome": "Decompensation",
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "alcohol",
+        "est": 0.7845,
+        "mc_sd": 0.0077
+      },
+      {
+        "outcome": "Decompensation",
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "alcohol",
+        "est": {},
+        "mc_sd": {}
+      },
+      {
+        "outcome": "Decompensation",
+        "model": "Naive (coded AUD only)",
+        "estimand": "alcohol",
+        "est": 0.6793,
+        "mc_sd": {}
+      },
+      {
+        "outcome": "HCC",
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "alcohol",
+        "est": 0.549,
+        "mc_sd": 0.014
+      },
+      {
+        "outcome": "HCC",
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "alcohol",
+        "est": 0.6523,
+        "mc_sd": 0.0086
+      },
+      {
+        "outcome": "HCC",
+        "model": "Naive (coded AUD only)",
+        "estimand": "alcohol",
+        "est": 0.5107,
+        "mc_sd": {}
+      },
+      {
+        "outcome": "Decompensation",
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "liver",
+        "est": 0.0704,
+        "mc_sd": 0.0045
+      },
+      {
+        "outcome": "Decompensation",
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "liver",
+        "est": 0.0677,
+        "mc_sd": 0.0035
+      },
+      {
+        "outcome": "Decompensation",
+        "model": "Naive (coded AUD only)",
+        "estimand": "liver",
+        "est": 0.0676,
+        "mc_sd": {}
+      },
+      {
+        "outcome": "HCC",
+        "model": "Corrected LOWER (drift floor)",
+        "estimand": "liver",
+        "est": 0.1374,
+        "mc_sd": 0.0067
+      },
+      {
+        "outcome": "HCC",
+        "model": "Corrected UPPER (de-biased PU)",
+        "estimand": "liver",
+        "est": 0.1381,
+        "mc_sd": 0.0045
+      },
+      {
+        "outcome": "HCC",
+        "model": "Naive (coded AUD only)",
+        "estimand": "liver",
+        "est": 0.1239,
+        "mc_sd": {}
+      }
+    ],
+    "incidence_by_driver": [
+      {
+        "driver": "Alcohol (coded)",
+        "n": 174978,
+        "person_years": 971620,
+        "HCC": 8193,
+        "decomp": 16375,
+        "death": 34304,
+        "inc_HCC_per1000py": 8.43,
+        "inc_decomp_per1000py": 16.85,
+        "inc_death_per1000py": 35.31
+      },
+      {
+        "driver": "Liver disease (viral/other)",
+        "n": 42593,
+        "person_years": 239287,
+        "HCC": 1324,
+        "decomp": 1314,
+        "death": 11060,
+        "inc_HCC_per1000py": 5.53,
+        "inc_decomp_per1000py": 5.49,
+        "inc_death_per1000py": 46.22
+      },
+      {
+        "driver": "Metabolic only (MASLD)",
+        "n": 992382,
+        "person_years": 5633511,
+        "HCC": 2628,
+        "decomp": 2731,
+        "death": 164176,
+        "inc_HCC_per1000py": 0.47,
+        "inc_decomp_per1000py": 0.48,
+        "inc_death_per1000py": 29.14
+      },
+      {
+        "driver": "None identified",
+        "n": 1139123,
+        "person_years": 5524126,
+        "HCC": 2493,
+        "decomp": 2392,
+        "death": 213919,
+        "inc_HCC_per1000py": 0.45,
+        "inc_decomp_per1000py": 0.43,
+        "inc_death_per1000py": 38.72
+      }
+    ]
+  }
+}

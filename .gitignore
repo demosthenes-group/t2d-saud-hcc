@@ -15,7 +15,8 @@
 # Données sources, extraits et sorties (peuvent contenir des données patients)
 Scripts/
 Sources/
-Outputs/
+Outputs/*
+!Outputs/results.json
 Figures/
 Rapports/
 Doc/
@@ -35,3 +36,4 @@ ms_*.docx
 # Texte du manuscrit (non public)
 supp_methods*.md
 methods_pack*.md
+*.html

@@ -40,6 +40,11 @@ if (!"metab" %in% names(dt)) { dt[, metab := NA]; warning("metabolic_syndrome mi
 dt[, fu     := pmax(as.numeric(as.IDate(D_out) - as.IDate(D_entry))/365.25, 1/365)]
 vcol <- intersect(c("chB","chC","chD"), names(dt))
 dt[, viral := Reduce(`|`, lapply(.SD, function(z) z %in% TRUE)), .SDcols = vcol]
+# Viral hepatitis split for the clinical-validity check (E2c): HCV carries the
+# strong alcohol synergy, HBV/HDV a weaker one. Mutually exclusive: a co-infected
+# HCV+HBV patient is counted as HCV. hcv | viral_bd reconstitutes `viral` exactly.
+dt[, hcv := chC %in% TRUE]
+dt[, viral_bd := ((chB %in% TRUE) | (chD %in% TRUE)) & !(chC %in% TRUE)]
 dt[, `:=`(age_entry = as.numeric(age_entry), age_out = as.numeric(age_out))]
 dt <- dt[is.finite(age_entry) & is.finite(age_out) & age_out > age_entry]
 dt[, ev_hcc := as.integer(hcc)]
@@ -212,6 +217,10 @@ if ("other_liver" %in% names(dt)) {
   warning("other_liver not found -- derived as liver & !viral")
 }
 dt[, alc := aud %in% TRUE]
+dt[, hcv := if ("hcv" %in% names(dt)) hcv else chC %in% TRUE]
+dt[, viral_bd := if ("viral_bd" %in% names(dt)) viral_bd
+   else ((chB %in% TRUE)|(chD %in% TRUE)) & !(chC %in% TRUE)]
+stopifnot(all((dt$hcv | dt$viral_bd) == dt$viral))   # exact partition of viral
 
 if (!"age_decompensated_cirrhosis_any" %in% names(dt))
   stop("age_decompensated_cirrhosis_any missing -- re-export it from Stage 0 (it is in `keep`).")
@@ -289,6 +298,34 @@ setorder(int_tab, term, outcome)
 print(int_tab[, .(term, outcome, HR = round(HR,3),
                   CI = sprintf("%.2f-%.2f", lo95, hi95), p = signif(p,2))])
 fwrite(int_tab, file.path(OUTDIR, "stage_e2_interaction.csv"))
+
+## --- E2c: viral hepatitis split (HCV vs HBV/HDV vs other) -------------------
+## Clinical-validity check. HCV in France is heavily co-morbid with alcohol
+## (Schwarzinger et al, J Hepatol 2017); HBV/HDV much less so. If the model
+## captures real co-exposure, the alcohol interaction should be carried by HCV.
+RHS_HCV <- ~ alc*hcv + alc*viral_bd + alc*other + sex_f + fdep_i + ns(cci,3) + smoke + metab
+it3 <- c("alcTRUE:hcvTRUE","alcTRUE:viral_bdTRUE","alcTRUE:otherTRUE")
+cox_split <- function(event){
+  f <- update(RHS_HCV, reformulate(".", response =
+                                     sprintf("Surv(age_entry, t_exit_cr, status_cr=='%s')", event)))
+  fit <- coxph(f, data = d_cr); cf <- coef(fit); se <- sqrt(diag(vcov(fit)))
+  ok <- intersect(it3, names(cf))
+  data.table(outcome = event, term = ok, HR = exp(cf[ok]),
+             lo95 = exp(cf[ok]-1.96*se[ok]), hi95 = exp(cf[ok]+1.96*se[ok]),
+             p = 2*pnorm(-abs(cf[ok]/se[ok])),
+             n_exposed = c(sum(d_cr$alc & d_cr$hcv),
+                           sum(d_cr$alc & d_cr$viral_bd),
+                           sum(d_cr$alc & d_cr$other))[match(ok, it3)])
+}
+cat("\n[E2c] viral split: alcohol x HCV vs HBV/HDV vs other..\n")
+int_split <- rbind(cox_split("HCC"), cox_split("decomp"))
+int_split[, term := factor(term, levels = it3,
+                           labels = c("Alcohol x HCV","Alcohol x HBV/HDV","Alcohol x other liver disease"))]
+setorder(int_split, term, outcome)
+print(int_split[, .(term, outcome, HR = round(HR,3),
+                    CI = sprintf("%.2f-%.2f", lo95, hi95),
+                    p = signif(p,2), n_exp = n_exposed)])
+fwrite(int_split, file.path(OUTDIR, "stage_e2c_viral_split.csv"))
 
 ## --- E2b ------------------------------------------------------------------
 d_cr[, L := (viral %in% TRUE) | (other %in% TRUE)]
@@ -443,6 +480,7 @@ save_results("stage_e", list(
   HR                = jdt(hr_tab),
   burden            = jdt(dec),
   interaction_cs    = jdt(int_tab),
+  interaction_viral_split = jdt(int_split),
   routing           = jdt(route),
   reri              = jdt(reri_tab),
   finegray          = if (!is.null(fg_tab)) jdt(fg_tab) else NULL,
