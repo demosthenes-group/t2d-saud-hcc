@@ -1,0 +1,61 @@
+{
+  "title": "Analysis code — Hidden alcohol use and the burden of liver cancer in type 2 diabetes: a nationwide cohort study of 2.3 million adults",
+  "description": "Analysis pipeline (Stages 0-G) reproducing every table and figure of the manuscript. Uses the French National Hospital Discharge Database (PMSI, within the Système National des Données de Santé). No patient-level data are included: this archive contains analysis code and the aggregate results file (Outputs/results.json) only.",
+  "upload_type": "software",
+  "license": "mit",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Larbi, Mélissa",
+      "affiliation": "Université Paris-Saclay, UVSQ, CNRS, CEA, Maison de la Simulation, Gif-sur-Yvette, France"
+    },
+    {
+      "name": "Parlati, Lucia",
+      "affiliation": "Université Paris Cité; AP-HP.Centre, Hôpital Cochin, Service d'Hépatologie, Paris, France"
+    },
+    {
+      "name": "Tzedakis, Stylianos",
+      "affiliation": "Université Paris Cité; AP-HP.Centre, Hôpital Cochin, Service de Chirurgie digestive, Paris, France"
+    },
+    {
+      "name": "Donfack, Simplice",
+      "affiliation": "Université Paris-Saclay, UVSQ, CNRS, CEA, Maison de la Simulation, Gif-sur-Yvette, France"
+    },
+    {
+      "name": "Chavas, Joël",
+      "affiliation": "Université Paris-Saclay, CEA, Neurospin, Gif-sur-Yvette, France"
+    },
+    {
+      "name": "Bouam, Samir",
+      "affiliation": "AP-HP.Centre, Hôpital Cochin, Unité d'Information Médicale, Paris, France"
+    },
+    {
+      "name": "Tsochatzis, Emmanuel",
+      "affiliation": "UCL Institute for Liver and Digestive Health, Royal Free Hospital and UCL, London, United Kingdom"
+    },
+    {
+      "name": "Rehm, Jürgen",
+      "affiliation": "Institute for Mental Health Policy Research, CAMH, Toronto, Canada"
+    },
+    {
+      "name": "Audit, Edouard",
+      "affiliation": "Université Paris-Saclay, UVSQ, CNRS, CEA, Maison de la Simulation, Gif-sur-Yvette, France"
+    },
+    {
+      "name": "Mallet, Vincent",
+      "affiliation": "Université Paris Cité; AP-HP.Centre, Hôpital Cochin, Service d'Hépatologie; The Demosthenes Research Group, Paris, France"
+    }
+  ],
+  "keywords": [
+    "type 2 diabetes",
+    "hepatocellular carcinoma",
+    "alcohol use disorder",
+    "steatotic liver disease",
+    "MetALD",
+    "attributable fraction",
+    "positive-unlabelled learning",
+    "competing risks",
+    "health administrative data"
+  ],
+  "language": "eng"
+}
