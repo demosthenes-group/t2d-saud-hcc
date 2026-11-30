@@ -1,0 +1,8 @@
+{
+  "n_patients": 3955245,
+  "n_conditions": 135,
+  "n_exact_codes_missing_longer": 0,
+  "n_rows_missed_by_exact": 0,
+  "n_direct_alcohol_no_aud": 31294,
+  "optional_columns": ["sexe", "codeGeo"]
+}

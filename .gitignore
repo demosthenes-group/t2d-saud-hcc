@@ -1,39 +1,27 @@
-# RStudio
-.Rproj.user
+# Données patients PMSI / SNDS & bases intermédiaires (NE JAMAIS COMMITER)
+Doc/
+Sources/
+*.duckdb*
+duckdb_tmp/
+Outputs/stage_d_grp*.csv
+
+# Archives locales internes
+Archive_T2D_CEA/
+Rapports/
+Figures/
+
+# Environnement R local & artefacts temporaires
+renv/library/
+renv/staging/
+.Rproj.user/
 .Rhistory
 .RData
-.Ruserdata
-
-# Données & workspace R (NE JAMAIS versionner)
-*.RData
-*.rda
-*.rds
-.RDataTmp
+*.bak
+*.log
+*.aux
+*.toc
+*.out
+*.tex
 ~$*
-*.tmp
-
-# Données sources, extraits et sorties (peuvent contenir des données patients)
-Scripts/
-Sources/
-Outputs/*
-!Outputs/results.json
-Figures/
-Rapports/
-Doc/
-Old/
-R/Old/
-*.csv
-
-# Système
 .DS_Store
-**/.DS_Store
-
-# Manuscrit (non public)
-ms_*.Rmd
-ms_*.html
-ms_*.docx
-
-# Texte du manuscrit (non public)
-supp_methods*.md
-methods_pack*.md
-*.html
+*.RDataTmp

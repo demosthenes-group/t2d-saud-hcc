@@ -1,0 +1,855 @@
+---
+title: "SDC, Materials and Methods and Supplemental Tables — Subclinical alcohol use, multi-aetiological overlap, and divergent liver trajectories in type 2 diabetes: a nationwide cohort study of 2.35 million adults"
+author: "First author: Mélissa Larbi"
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 2
+    latex_engine: xelatex
+header-includes: |
+  \usepackage{etoolbox}
+  \usepackage{needspace}
+  \widowpenalty=10000
+  \clubpenalty=10000
+  \displaywidowpenalty=10000
+  \AtBeginEnvironment{longtable}{\scriptsize\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.12}}
+  \AtBeginEnvironment{tabular}{\scriptsize\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.12}}
+  \pretocmd{\subsection}{\Needspace{7\baselineskip}}{}{}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(jsonlite)
+library(dplyr)
+library(knitr)
+
+# Auto-detection du fichier results.json depuis Rapports/Hepatology
+candidates <- c(
+  "../../Outputs/results.json",
+  "../../Outputs/results_2.json",
+  "../Outputs/results.json",
+  "../Outputs/results_2.json",
+  "Outputs/results.json",
+  "results.json"
+)
+existing <- path.expand(candidates)[file.exists(path.expand(candidates))]
+if (length(existing) == 0) {
+  stop("Fichier results.json introuvable. Run run_all.R first to generate Outputs/results.json.")
+}
+json_path <- normalizePath(existing[1], mustWork = TRUE)
+res <- fromJSON(json_path, simplifyDataFrame = TRUE)
+
+fmt_n <- function(x) format(round(as.numeric(x)), big.mark = ",", scientific = FALSE, trim = TRUE)
+fmt_p <- function(x, d = 1) sprintf(paste0("%.", d, "f"), as.numeric(x))
+
+s0 <- res$stage_0
+sa <- res$stage_a
+sb <- res$stage_b
+sc <- res$stage_c
+sd <- res$stage_d
+se <- res$stage_e
+sf <- res$stage_f
+sg <- res$stage_g
+sh <- res$stage_h
+
+n_cohort <- fmt_n(sa$n_analytic)
+n_hcc <- fmt_n(sa$n_hcc)
+```
+
+---
+
+# SDC Glossary of terms and abbreviations
+Terms used throughout the manuscript and this appendix. Abbreviations are also defined at first use in each table note.
+
+| Term | Definition |
+| :--- | :--- |
+| AUD | Alcohol use disorder, as recorded by ICD-10 codes K70 or F10. |
+| Model-flagged alcohol | The group of patients with no alcohol code whom the detection model flagged as having a clinical profile consistent with alcohol exposure. This is a probability of exposure, not a diagnosis, and no claim is made about any individual patient. |
+| Hidden (uncoded) alcohol | Alcohol use that was clinically present but never entered in the medical record. |
+| PU learning | Positive-unlabelled learning: a method that estimates how many true cases are hidden within an unlabelled group, using only the confirmed cases and the unlabelled remainder, without requiring confirmed negatives. |
+| Class prior (pi_C) | The detection model's estimate of the proportion of uncoded patients who are in fact alcohol-exposed. It depends on an assumption that cannot be verified (see SCAR) and is reported throughout as exploratory. |
+| SCAR | Selected-completely-at-random: the assumption that coded cases are a representative sample of all true cases. It cannot be verified in these data and is unlikely to hold exactly, since coding is plausibly triggered by more severe presentations. |
+| Design-based lower bound | The minimum amount of hidden alcohol implied by the rise in alcohol coding over the study period, at a time when national surveys show consumption was falling. It depends neither on the detection model nor on SCAR. All headline claims rest on this bound. |
+| Recording frequency | The estimated probability that a genuinely alcohol-related case was actually given an alcohol code. |
+| Attributable fraction (AF) | The share of cases that would not have occurred had no one been exposed. Because alcohol and a second liver insult act together, their attributable fractions overlap and are not meant to sum to 100%. |
+| RERI | Relative excess risk due to interaction: how far the combined effect of alcohol and a second liver insult exceeds the sum of their separate effects. |
+| Cause-specific model | A survival model for one endpoint in which competing events (here, decompensation or death) are censored. |
+| Fine-Gray model | An alternative survival model that keeps competing events in the risk set, used here as a robustness check. |
+| Mediator | A variable lying on the causal path between exposure and outcome (here, cirrhosis). Adjusting for it would block the pathway under study, so mediators are excluded from primary models. |
+| MASLD / MetALD / ALD | Metabolic dysfunction-associated, mixed metabolic-and-alcohol, and alcohol-related steatotic liver disease (2023 multisociety nomenclature). |
+| HCC | Hepatocellular carcinoma. |
+| PMSI | Programme de médicalisation des systèmes d'information: the French National Hospital Discharge Database. |
+| TRIPOD+AI / STROBE / GATHER | Reporting guidelines for prediction models using machine learning, observational studies, and health-estimate reporting, respectively. |
+
+---
+
+# SDC, Materials and Methods
+
+## 1. Cohort Construction and Washout Rationale
+From `r fmt_n(s0$flow$n[1])` individuals with any diabetes mellitus hospital discharge diagnosis (ICD-10 E10–E14) recorded in the French National Hospital Discharge Database (*Programme de Médicalisation des Systèmes d'Information*, PMSI) between January 1, 2011 and December 31, 2020, we restricted inclusion to adults ($\ge 18$ years) with **exclusive type 2 diabetes (T2D) coding (ICD-10 E11)** across their entire longitudinal hospital trajectory (zero records of E10, E12, E13, or E14). Excluding ICD-10 E13 ("other specified diabetes mellitus") prevents mechanical enrichment for pancreatogenic diabetes secondary to chronic alcoholic pancreatitis, whereas excluding E10 and E14 eliminates misclassification of insulin-treated type 1 diabetes.
+
+To exclude prevalent or occult baseline tumours given the preclinical lead time of hepatocellular carcinoma (HCC), patients with any HCC diagnosis or curative/palliative HCC procedure code during a 3-year washout window (2011–2013) were excluded, leaving `r fmt_n(sa$restriction$n_before)` adults. Requiring strictly positive observed follow-up after index cohort entry yielded the final analytic cohort of **`r n_cohort` adults** with **`r n_hcc` incident HCC cases**.
+
+## 2. Exposure Ascertainment and Non-Hierarchical Multi-Aetiological Mapping
+Subclinical alcohol use disorder (**sAUD**) is strictly operationalised at the population level as an **AUD-related clinical profile** among patients lacking an official AUD ICD-10 code, reflecting extrahepatic alcohol-associated comorbidities and premature diagnostic onset without claiming individual-level ethanol intake verification (analogous to biochemical screening profiles such as phosphatidylethanol [PEth]).
+
+To capture clinical complexity without arbitrary precedence rules, incident HCC cases were classified simultaneously using:
+1. **Non-hierarchical multi-aetiological overlap:** enumerating all $2^4 = 16$ concurrent combinations of coded AUD, metabolic syndrome ($\ge 2$ of obesity, hypertension, and hyperlipidaemia), viral hepatitis B/C/D, and other chronic liver diseases.
+2. **Mutually exclusive baseline driver categories:** coded AUD; viral or other chronic liver disease; metabolic-only (presumed MASLD); and no recorded driver.
+
+## 3. Extrahepatic Positive-Unlabelled (PU) Classifier and Leakage Audit (`V4b (primary)`)
+To prevent circular relabelling of cirrhosis or hepatic decompensation as occult alcohol exposure, the primary gradient-boosted decision tree classifier (**`V4b (primary)`**, XGBoost, 5-fold stratified out-of-fold [OOF] estimation) was trained exclusively on **extrahepatic** baseline variables and diagnostic earliness indicators:
+* **Demographics & socioeconomic deprivation:** sex, age at entry, and quintiles of the French ecological deprivation index (FDep, plus an explicit missing category).
+* **Cardiometabolic & tobacco indicators:** smoking, obesity, hypertension, and hyperlipidaemia.
+* **Diagnostic earliness scores (19 continuous features):** difference between age at T2D cohort entry and age at first recorded hospital diagnosis of 19 extrahepatic alcohol-associated somatic/neuropsychiatric conditions (positive values denote premature onset prior to T2D entry).
+
+**Strict exclusion rule:** All hepatic diagnoses (cirrhosis, hepatic decompensation, viral hepatitis B/C/D, autoimmune/cholestatic/genetic liver diseases), the Quan–Charlson comorbidity index (which embeds liver disease), and follow-up duration were excluded from model training. Six sensitivity architectures (`V1_full_leaky`, `V2_no_cirr`, `V3 (no liver)`, `V4 (binary AA)`, `V4c_early_only`, `V4d_early_demo`, and `V4e (AA only)`) were trained across the exact same 5-fold splits to audit feature attribution and leakage.
+
+## 4. Partial-Identification Bounds and Rubin-Pooled Competing-Risk Inference
+Under Elkan–Noto PU learning, dividing OOF predicted probabilities by the mean OOF score among coded AUD positives ($c = E[hat{s}(mathbf{x}) mid Y=1]$) yields an exploratory upper class prior ($pi_C$) among uncoded patients under the selected-completely-at-random (SCAR) assumption. Because hospital-coded AUD is enriched for clinically severe presentations, we anchored all primary inferences on a **model-independent, design-based lower bound (`r fmt_p(sc$drift_lower * 100, 1)`%)** derived from the temporal rise in index-admission AUD coding between 2011 and 2019 (from 2.8% to 4.6% in men and 1.1% to 1.9% in women) against declining national per-capita alcohol consumption in France.
+
+For population attributable fractions (PAFs) of incident HCC and HCC-free hepatic decompensation, uncertainty in uncoded sAUD status was propagated across $M = 20$ multiple imputations drawn from the calibrated posterior $P(E=1 mid Y=0, mathbf{x})$ under both the design-based floor and the PU upper bound, pooled via Rubin's rules.
+
+
+# SDC, Tables
+
+## Table S1. Code dictionary
+
+| Domain | Construct | Code type | ICD-10 / CCAM codes | Exclusions | Reference / provenance |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Cohort eligibility | Diabetes mellitus complicated | ICD-10 | E10.2, E10.3, E10.4, E10.5, E10.7, E11.2, E11.3, E11.4, E11.5, E11.7, E12.2, E12.3, E12.4, E12.5, E12.7, E13.2, E13.3, E13.4, E13.5, E13.7, E14.2, E14.3, E14.4, E14.5, E14.7, H36.0, N08.3, H28.0, G63.2 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cohort eligibility | Diabetes mellitus uncomplicated | ICD-10 | E10.0, E10.1, E10.6, E10.8, E10.9, E11.0, E11.1, E11.6, E11.8, E11.9, E12.0, E12.1, E12.6, E12.8, E12.9, E13.0, E13.1, E13.6, E13.8, E13.9, E14.0, E14.1, E14.6, E14.8, E14.9 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cohort eligibility | Other diabetes mellitus | ICD-10 | E12, E13, E14 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cohort eligibility | Type 1 diabetes mellitus | ICD-10 | E10 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cohort eligibility | Type 2 diabetes mellitus | ICD-10 | E11 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Primary & competing endpoints | Non-alcoholic cirrhosis (K70.3/K70.4 excluded upstream) | ICD-10 | I85.9, I86.4, I98.2, I98.29, K71.7, K74.3, K74.4, K74.5, K74.6, K76.6 | — | Mallet et al. (2022) / PMSI standard |
+| Primary & competing endpoints | Decompensated cirrhosis (clinical & procedural) | ICD-10 / CCAM | R17, K71.1, K72, K76.7, I28.0, I85.0, I98.3, I98.20, R18, J94.8, K65, EHBD001, EHNE002, HESE001, HESE002, HPHB003, HPJB001, EHCA003, EHCA006, EHCA009, EHCA007, EHCA004, EHCA002, EHCA005, EHCA010, EHCA001, HEPA005, HEPA004, HEPA007 | — | Mallet et al. (2022) / PMSI standard |
+| Primary & competing endpoints | Hepatocellular carcinoma | ICD-10 | C22.0 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Primary & competing endpoints | Hepatocellular carcinoma treatment | CCAM | YYYY170, EDLF017, EDLF016, HLNM001, EDQH006, EDLF014, YYYY210, HLHJ005, EDQH007, HLHJ006, EDLF015, EDQH008, HLNK001, EDSF006, EDLL001, ZZQA002, EHSF001, HLQX004, EDLL002, HLFA020 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Primary & competing endpoints | Intrahepatic bile duct carcinoma | ICD-10 | C22.1 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Primary & competing endpoints | Liver transplantation | CCAM | HLEA001, HGEA002, HLEA002, HGEA004 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Primary & competing endpoints | Other primary liver cancer | ICD-10 | C22.2, C22.3, C22.4, C22.7, C22.9 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Primary & competing endpoints | Palliative care | ICD-10 | Z51.5 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Alcohol exposure | Alcohol rehabilitation / counselling (sensitivity) | ICD-10 | Z50.2, Z71.4 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Alcohol exposure | Alcohol use disorders (decontaminated; Z50.2/Z71.4 excluded) | ICD-10 | E24.4, E51.1, F10.1, F10.2, F10.3, F10.4, F10.5, F10.6, F10.7, F10.8, F10.9, F10.20, F10.21, F10.22, F10.23, G31.2, G62.1, G72.1, I42.6, K29.2, K70, K85.2, K86.0, O35.4, Z72.1 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Alcohol exposure | Alcoholic cirrhosis | ICD-10 | K70.3 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Alcohol exposure | Alcoholic liver disease | ICD-10 | K70 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Concomitant liver risk factors | Chronic hepatitis b | ICD-10 | B18.1, B16.2, B16.9 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Concomitant liver risk factors | Chronic hepatitis c | ICD-10 | B18.2 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Concomitant liver risk factors | Chronic hepatitis d | ICD-10 | B16.0, B16.1, B18.0, B17.0 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Concomitant liver risk factors | Metabolic dysfunction-associated steatotic liver disease (nafld/masld/nash) | ICD-10 | K76.0, K75.8 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Concomitant liver risk factors | Other cause of chronic liver disease | ICD-10 / CCAM | E83.0, E83.1, FEJF003, E84.8, I82.0, K83.0, K74.3, K75.4, Q44.2, Q44.3, Q44.6 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cardiometabolic & smoking | Hyperlipemia | ICD-10 | E78.0, E78.1, E78.2, E78.4, E78.5 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cardiometabolic & smoking | Hypertension | ICD-10 | I10, I11, I12, I13, R03.0 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cardiometabolic & smoking | Obesity | ICD-10 | E66 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Cardiometabolic & smoking | Smoking | ICD-10 | F17, Z71.6, Z72.0, T65.2 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | AIDS | ICD-10 | B20, B21, B22, B24 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Cerebrovascular disease | ICD-10 | G45, G46, H34.0, I6 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Chronic kidney disease | ICD-10 / CCAM | E10.2, E11.2, E12.2, E13.2, E14.2, I15.1, JAHB001, JAHH002, JAHC001, JAHA001, JAHJ006, JAHJ007, N02, N04, N06, N07, N08, N18.1, N18.2, N19, N25, N08.3 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Chronic kidney disease advanced | ICD-10 / CCAM | I12.0, I13.1, N00, N01, N03, N05, N18.3, N18.4, N18.5, N19, N25.0, Z49.0, Z49.1, Z49.2, Z94.0, Z99.2, HGPC005, HPGA001, HPJP001, HPKA002, HPKB001, HPKC014, HPLA005, HPLB004, HPLC035, HPPA004, HPPP002, JVRP007, JVRP008, JAEA003, JVJB001, JVRP004, JVJF004, JVJF008, JVQF001, JVQF007, JVQP002, JVQP009, YYYY007 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Chronic obstructive pulmonary disease | ICD-10 | I27.8, I27.9, J40, J41, J42, J43, J44, J45, J46, J47, J60, J61, J62, J63, J64, J65, J66, J67, J68.4, J70.1, J70.3 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Congestive heart failure | ICD-10 | I09.9, I11.0, I13.0, I13.2, I25.5, I42.0, I42.5, I42.6, I42.7, I42.8, I42.9, I43, I50, P29.0 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Connective tissue disorder | ICD-10 | M05, M06, M31.5, M32, M33, M34, M35.1, M35.3, M36.0 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Dementia | ICD-10 | F00, F01, F02, F03, F05.1, G30, G31.1 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Hemiplegia | ICD-10 | G04.1, G11.4, G80.1, G80.2, G81, G82, G83.0, G83.1, G83.2, G83.3, G83.4, G83.9 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | HIV infection | ICD-10 | Z21, B20, B21, B22, B23, B24 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Leukemia | ICD-10 | C91, C92, C93, C94, C95, C96 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Lymphoma | ICD-10 | C81, C82, C83, C84, C85, C86, C88, C90 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Myocardial infarction | ICD-10 | I21, I22, I25.2 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Peptic ulcer disease | ICD-10 | K25, K26, K27, K28 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Peripheral vascular disease | ICD-10 | I70, I71, I73.1, I73.8, I73.9, I77.1, I79.0, I79.2, K55.1, K55.8, K55.9, R02, Z95.8, Z95.9 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Solid tumor localised without liver | ICD-10 | C0, C1, C20, C21, C23, C25, C26, C3, C40, C41, C43, C45, C46, C47, C48, C49, C5, C6, C70, C71, C72, C73, C74, C75, C76 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Charlson comorbidity components | Solid tumor metastatic | ICD-10 | C77, C78, C79, C80 | — | Mallet et al. (2022) / Quan et al. (2011) |
+| Extrahepatic sAUD signature (core) | Acute pancreatitis (K85.2 excluded) | ICD-10 | K85 | K85.2 | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Atrial fibrillation | ICD-10 | I48 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Breast cancer | ICD-10 | C50 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Chronic pancreatitis (K86.0 excluded) | ICD-10 | K86 | K86.0 | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Colorectal cancer (colon, rectum, anus) | ICD-10 | C18, C19, C20, C21 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Congestive heart failure (I42.6 excluded) | ICD-10 | I09.9, I11.0, I13.0, I13.2, I25.5, I42.0, I42.5, I42.7, I42.8, I42.9, I43, I50, P29.0 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Dementia (G31.2 excluded) | ICD-10 | F00, F01, F02, F03, F05.1, G30, G31 | G31.2 | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Haemorrhagic and other non-ischaemic stroke | ICD-10 | I60, I61, I62, I67.4, I69.0, I69.1, I69.2 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Head and neck cancer (oral cavity, oropharynx, hypopharynx) | ICD-10 | C00, C01, C02, C03, C04, C05, C06, C07, C08, C09, C10, C12, C13, C14 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Other intentional injury (x85-x89, x9, y0-y3, y87.1, y87.2, y89) | ICD-10 | X85, X86, X87, X88, X89, X9, Y0, Y1, Y2, Y3, Y87.1, Y87.2, Y89 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Non-intentional injury (v, w, x0-x5, y85, y86) | ICD-10 | V, W, X0, X1, X2, X3, X4, X5, Y85, Y86 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Self-harm (x6, x7, x80-x84, y87.0) | ICD-10 | X6, X7, X80, X81, X82, X83, X84, Y87.0 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Ischaemic heart disease | ICD-10 | I20, I21, I22, I23, I24, I25 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Ischaemic stroke | ICD-10 | I63, I65, I66, I67.0, I67.1, I67.2, I67.3, I67.5, I67.6, I67.7, I67.8, I67.9, I69.3 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Larynx cancer | ICD-10 | C32 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Oesophageal cancer | ICD-10 | C15 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Pancreas cancer | ICD-10 | C25 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Pneumococcal pneumonia | ICD-10 | J13 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (core) | Tuberculosis (a1x, b90x, p37.0) | ICD-10 | A1, B90, P37.0 | — | Schwarzinger et al. (2017/2018) |
+| Extrahepatic sAUD signature (extended) | Anxiety disorders | ICD-10 | F40, F41 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Bipolar disorder | ICD-10 | F30, F31 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Depressive disorders | ICD-10 | F32, F33, F34.1 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Epilepsy | ICD-10 | G40, G41 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Gastritis, non-alcoholic (K29.2 excluded) | ICD-10 | K29.0, K29.1, K29.3, K29.4, K29.5, K29.6, K29.7, K29.8, K29.9 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Gout | ICD-10 | M10 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Intracranial injury | ICD-10 | S06 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Mallory–Weiss syndrome | ICD-10 | K22.6 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Malnutrition | ICD-10 | E40, E41, E42, E43, E44, E45, E46, E64 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Other substance use disorders | ICD-10 | F11, F12, F13, F14, F15, F16, F18, F19 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Personality disorders | ICD-10 | F60, F61 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Pneumonia, any cause | ICD-10 | J12, J13, J14, J15, J16, J17, J18 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Polyneuropathy, non-alcoholic (G62.1 excluded) | ICD-10 | G62.0, G62.2, G62.8, G62.9 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Psoriasis | ICD-10 | L40 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Psychotic disorders | ICD-10 | F20, F21, F22, F23, F24, F25, F28, F29 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Adverse psychosocial circumstances | ICD-10 | Z55, Z56, Z59, Z60, Z63, Z65 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Upper gastrointestinal haemorrhage | ICD-10 | K92.0, K92.1, K92.2 | — | Clinically curated extrahepatic extension |
+| Extrahepatic sAUD signature (extended) | Wernicke encephalopathy | ICD-10 | E51.2 | — | Clinically curated extrahepatic extension |
+| Direct alcohol audit (sensitivity) | Acute alcohol intoxication (F10.0) | ICD-10 | F10.0 | — | ICD-10 direct alcohol audit codes |
+| Direct alcohol audit (sensitivity) | Evidence of alcohol involvement (Y90–Y91) | ICD-10 | Y90, Y91 | — | ICD-10 direct alcohol audit codes |
+| Direct alcohol audit (sensitivity) | Elevated blood alcohol concentration (R78.0) | ICD-10 | R78.0 | — | ICD-10 direct alcohol audit codes |
+| Direct alcohol audit (sensitivity) | Toxic effect of ethanol (T51.0) | ICD-10 | T51.0 | — | ICD-10 direct alcohol audit codes |
+
+## Table S2. Operational Definitions of Competing First Liver Events (Incident HCC vs HCC-Free Decompensated Cirrhosis)
+
+```{r table_s2}
+t_s2 <- data.frame(
+  Endpoint = c("Incident hepatocellular carcinoma (HCC)",
+               "HCC-free decompensated cirrhosis",
+               "Liver-event-free death / palliative care",
+               "Administrative censoring"),
+  Definition = c(
+    "First hospital record of ICD-10 C22.0 or curative, locoregional, or palliative HCC procedure (CCAM) after the 2011–2013 washout",
+    "First hospital record of oesophageal/gastric variceal haemorrhage (I85.0, I98.3) or endoscopic/shunt haemostasis, ascites (R18) or paracentesis, hepatic encephalopathy / hepatic failure (K70.4, K72.0, K72.1, K72.9), hepatorenal/hepatopulmonary syndrome (K76.7, I28.0), hydrothorax (J94.8), spontaneous bacterial peritonitis (K65), or jaundice (R17) prior to any HCC",
+    "In-hospital death or transition to palliative care (ICD-10 Z51.5) without prior HCC or hepatic decompensation",
+    "Alive and free of HCC and hepatic decompensation on December 31, 2020"
+  ),
+  Events_n = c(
+    fmt_n(sum(sg$disposition_by_driver$HCC)),
+    fmt_n(sum(sg$disposition_by_driver$decomp)),
+    fmt_n(sum(sg$disposition_by_driver$death_free)),
+    fmt_n(sum(sg$disposition_by_driver$censored))
+  )
+)
+colnames(t_s2) <- c("Competing state", "Operational ICD-10 / PMSI definition", "First events (n)")
+kable(t_s2, format = "latex", booktabs = TRUE, row.names = FALSE, align = c("l", "l", "r")) %>% kableExtra::column_spec(1, width = "2.8cm") %>% kableExtra::column_spec(2, width = "10.2cm")
+
+```
+
+*Note. AUD, alcohol use disorder; CCAM, Classification Commune des Actes Médicaux; HCC, hepatocellular carcinoma; ICD-10, International Classification of Diseases, 10th Revision. Each patient in the analytic cohort (n = 2,350,526) was followed on the age timescale from cohort entry until the earliest of four mutually exclusive competing states: incident HCC, HCC-free decompensated cirrhosis, liver-event-free in-hospital death or palliative care, or administrative censoring on December 31, 2020.*
+
+
+
+
+## Table S3. Age-at-HCC Mixture Decomposition and Viral-Sensitivity Triangulation
+
+```{r table_s3}
+vs <- sb$viral_sensitivity
+t_s3 <- data.frame(
+  Stratum        = vs$stratum,
+  NonAUD_n       = fmt_n(vs$n_nonAUD),
+  NonViral_n     = fmt_n(vs$n_nonAUD_nonviral),
+  Viral_pct      = sprintf("%.1f%%", as.numeric(vs$pct_viral_in_nonAUD)),
+  All_ceiling    = sprintf("%.1f%% (%.1f–%.1f%%)", 100 * vs$pi_upper_all, 100 * vs$all_lo, 100 * vs$all_hi),
+  NonViral_ceil  = sprintf("%.1f%% (%.1f–%.1f%%)", 100 * vs$pi_upper_nonviral, 100 * vs$nv_lo, 100 * vs$nv_hi),
+  Viral_gap      = sprintf("%.1f pp", 100 * vs$viral_gap)
+)
+colnames(t_s3) <- c(
+  "Stratum",
+  "Non-AUD HCC (n)",
+  "Non-AUD, non-viral HCC (n)",
+  "Viral hepatitis in non-AUD",
+  "All non-AUD age ceiling (95% CI)",
+  "Non-viral age ceiling (95% CI)",
+  "Viral gap"
+)
+kable(t_s3, row.names = FALSE, align = c("l", "r", "r", "r", "c", "c", "r"))
+
+```
+
+*Note. AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma. This table reports an independent, model-free upper limit on hidden alcohol, obtained purely from patients' ages. Alcohol-related HCC tends to occur at a different age from HCC with no alcohol cause, so the age distribution of cancers among patients with no alcohol code sets a ceiling on how many of those cancers could plausibly be hidden alcohol. Because viral hepatitis is a competing cause that also shifts the age of onset, the ceiling is computed twice — for all patients with no alcohol code, and for the subset without viral hepatitis; their difference (the viral gap) shows how much unaccounted viral hepatitis inflates the ceiling. This age-only limit is deliberately generous and is used only to check that the main detection-model estimate is not implausibly high, not as the estimate itself.*
+
+## Table S4. Triangulation of the PU Class Prior Against the Age-Mixture Ceiling
+
+```{r table_s4}
+vs_s4 <- sb$viral_sensitivity
+tri <- merge(
+  sc$pu[sc$pu$sex %in% c("Female", "Male"), c("sex", "pi_C", "pi_C_lo", "pi_C_hi", "c_sex")],
+  vs_s4[vs_s4$stratum %in% c("Female", "Male"), c("stratum", "pi_upper_all", "pi_upper_nonviral")],
+  by.x = "sex", by.y = "stratum"
+)
+tri <- tri[order(tri$sex), ]
+
+t_s4 <- data.frame(
+  Sex         = tri$sex,
+  pi_C        = sprintf("%.3f", tri$pi_C),
+  CI_lo       = sprintf("%.3f", tri$pi_C_lo),
+  CI_hi       = sprintf("%.3f", tri$pi_C_hi),
+  Rec_freq    = sprintf("%.3f", tri$c_sex),
+  Ceil_all    = sprintf("%.3f", tri$pi_upper_all),
+  Ceil_nv     = sprintf("%.3f", tri$pi_upper_nonviral),
+  Below       = ifelse(tri$pi_C <= tri$pi_upper_all, "TRUE", "FALSE")
+)
+
+colnames(t_s4) <- c(
+  "Sex",
+  "pi_C (exploratory)",
+  "95% CI lower",
+  "95% CI upper",
+  "Recording frequency",
+  "Age-based ceiling",
+  "Age-based ceiling, non-viral",
+  "Below ceiling"
+)
+
+kable(t_s4, row.names = FALSE, align = c("l", "r", "r", "r", "r", "r", "r", "c"))
+```
+
+*Note. CI, confidence interval; PU, positive-unlabelled. This table cross-checks the model's estimate of hidden-alcohol prevalence (the class prior, pi_C) against the independent age-only ceiling from Table S3 — the largest fraction compatible with the age distribution of cancer onset — shown for the full cohort and for the non-viral subset. In women, the model estimate falls below the ceiling, so the two independent approaches are mutually consistent. In men, it exceeds the ceiling; but the ceiling is uninformative there, because alcohol is already widely coded in men and the uncoded distribution closely resembles true non-drinkers. This asymmetry is one reason the headline result is anchored on the design-based lower bound rather than on pi_C, which is reported as exploratory. Recording frequency is the probability that a true case was officially coded.*
+
+
+
+## Table S5. Phenotypic Profile of Incident HCC Cases by Latent Exposure Group
+
+```{r table_s5}
+t_s5 <- as.data.frame(sd$phenotype_profile)[, c("grp", "n", "age", "cirr", "decomp_any", "viral", "smoke", "metab")]
+t_s5 <- t_s5[!is.na(t_s5$grp) & trimws(as.character(t_s5$grp)) != "", ]
+
+t_s5$n <- fmt_n(as.numeric(t_s5$n))
+for (col in c("cirr", "decomp_any", "viral", "smoke", "metab")) {
+  t_s5[[col]] <- sprintf("%.1f%%", as.numeric(t_s5[[col]]))
+}
+
+colnames(t_s5) <- c(
+  "HCC exposure group",
+  "Cases (n)",
+  "Age at HCC (years)",
+  "Cirrhosis",
+  "Decompensation",
+  "Viral hepatitis",
+  "Smoking",
+  "Metabolic syndrome"
+)
+
+kable(t_s5, row.names = FALSE, align = c("l", "r", "c", "r", "r", "r", "r", "r"))
+
+```
+
+*Note. AUD, alcohol use disorder; HCC, hepatocellular carcinoma; IQR, interquartile range. Clinical profiles of the three groups among patients who developed incident HCC (n = 14,732): those with a coded AUD diagnosis, those without a coded AUD diagnosis but flagged by the liver-free extrahepatic classifier as probable hidden subclinical AUD (sAUD), and the remaining uncoded patients. Age is presented as median [IQR] (or median years); all other values are percentages. Despite all hepatic variables being withheld from classifier training, the model-flagged group closely mirrors the coded-AUD group in age at cancer onset (a full decade younger than residual uncoded cases) and shows uninjected enrichment for cirrhosis, viral hepatitis, smoking, and metabolic syndrome—consistent with a MetALD phenotype.*
+
+
+
+## Table S6. Sensitivity Classifier Comparison and Circularity Audit Across Seven Feature Architectures
+
+```{r table_s6}
+s6 <- as.data.frame(sd$sens_summary)
+rec_var <- function(v) {
+  v <- gsub("V0_baseline", "V0 (full)", v)
+  v <- gsub("V1_no_cirr", "V1 (no cirr)", v)
+  v <- gsub("V2_no_cirr_cci", "V2 (no cirr/CCI)", v)
+  v <- gsub("V3_no_liver", "V3 (no liver)", v)
+  v <- gsub("V4_bool_base", "V4 (binary AA)", v)
+  v <- gsub("V4b_early_all", "V4b (primary)", v)
+  v <- gsub("V4e_pure_aa_no_smk", "V4e (AA only)", v)
+  v
+}
+t_s6 <- data.frame(
+  Variant       = s6$variant,
+  Threshold_pi  = sprintf("%.3f", as.numeric(s6$pi)),
+  AUC           = sprintf("%.3f", as.numeric(s6$auc_heldout)),
+  Flagged_HCC   = fmt_n(s6$n_flagged_hcc),
+  Flagged_All   = fmt_n(s6$n_flagged_cohort),
+  Jaccard       = ifelse(is.na(s6$jaccard_vs_primary), "—", sprintf("%.3f", as.numeric(s6$jaccard_vs_primary))),
+  HR_unadj      = sprintf("%.2f (%.2f–%.2f)", as.numeric(s6$HR_unadj), as.numeric(s6$HR_unadj_lo), as.numeric(s6$HR_unadj_hi)),
+  HR_adj        = sprintf("%.2f (%.2f–%.2f)", as.numeric(s6$HR_adjCirr), as.numeric(s6$HR_adjCirr_lo), as.numeric(s6$HR_adjCirr_hi))
+)
+
+colnames(t_s6) <- c(
+  "Model architecture",
+  "Threshold (pi)",
+  "Held-out AUC",
+  "Flagged HCC (n)",
+  "Flagged cohort (n)",
+  "Jaccard vs primary",
+  "Unadjusted HR (95% CI)",
+  "Cirrhosis-adjusted HR (95% CI)"
+)
+
+t_s6[[1]] <- rec_var(t_s6[[1]]); kable(t_s6, row.names = FALSE, align = c("l", "r", "r", "r", "r", "r", "c", "c"))
+
+```
+
+*Note. AUD, alcohol use disorder; CCI, Quan–Charlson comorbidity index; CI, confidence interval; HCC, hepatocellular carcinoma; HR, hazard ratio. To test whether the subclinical AUD (sAUD) classifier merely relabels advanced liver disease rather than capturing an underlying alcohol-related phenotype, the gradient-boosted model was retrained across seven progressively restricted feature architectures: V0 (full) (all baseline variables including structural cirrhosis, hepatic decompensation, viral hepatitis, CCI, and follow-up duration), V1 (no cirr) (excluding structural cirrhosis and decompensation), V2 (no cirr/CCI) (further excluding CCI and outcome-derived follow-up duration), V3 (no liver) (excluding all hepatic variables, retaining only smoking, metabolic syndrome components, age, sex, and deprivation), V4 (binary AA) (adding binary baseline alcohol-associated extrahepatic conditions within 365 days of entry), V4b (primary) (primary operative architecture replacing binary flags with 19 continuous age-at-onset precocity scores), and V4e (AA only) (restricting solely to early-onset extrahepatic hospital conditions and demographics without smoking or metabolic syndrome components). Held-out AUC evaluates discrimination for recorded AUD; Jaccard similarity compares the upper-bound flagged pool against V4b (primary); and Cox HRs compare flagged sAUD candidates versus residual uncoded patients before and after full adjustment for cirrhosis and hepatic decompensation.*
+
+
+## Table S7. HCC Phenotypic Profiles Across Sensitivity Model Architectures
+
+```{r table_s7}
+s7 <- as.data.frame(sd$sens_profile)
+for (j in seq_len(ncol(s7))) {
+  if (is.numeric(s7[[j]])) {
+    if (grepl("^n_|_n$", names(s7)[j])) {
+      s7[[j]] <- fmt_n(s7[[j]])
+    } else if (grepl("^pi$", names(s7)[j])) {
+      s7[[j]] <- sprintf("%.3f", s7[[j]])
+    } else {
+      s7[[j]] <- sprintf("%.1f", s7[[j]])
+    }
+  }
+}
+
+kable(s7, row.names = FALSE)
+
+```
+
+*Note. AUD, alcohol use disorder; HCC, hepatocellular carcinoma. Clinical characteristics of incident HCC cases classified as hidden subclinical AUD (sAUD) candidates versus residual uncoded cases across the seven sensitivity feature architectures (V0 (full) through V4e (AA only)) evaluated at both the design-based lower bound (pi = 0.111) and the positive-unlabelled upper bound (pi = 0.446). Even when all hepatic variables, cirrhosis, Charlson score, and follow-up duration are excluded from training (V3 (no liver), V4 (binary AA), V4b (primary)), model-flagged candidates consistently exhibit higher structural cirrhosis prevalence than residual cases (uninjected enrichment) alongside substantial smoking and metabolic syndrome burden.*
+
+
+## Table S8. Top Extrahepatic Predictors and Diagnostic Earliness Features (`V4b (primary)`)
+
+```{r table_s8}
+t_s8 <- data.frame(
+  Feature = c(
+    "smoke",
+    "sex_f",
+    "age_entry",
+    "aa_early_injury_nonintentional",
+    "aa_early_injury_selfharm",
+    "obes",
+    "entry_year",
+    "aa_early_dementia",
+    "aa_early_ischaemic_heart_disease",
+    "aa_early_congestive_heart_failure",
+    "aa_early_atrial_fibrillation",
+    "aa_early_chronic_pancreatitis",
+    "htn",
+    "fdep_i",
+    "aa_early_acute_pancreatitis",
+    "aa_early_head_neck_cancer",
+    "lipid",
+    "aa_early_ischaemic_stroke",
+    "aa_early_haemorrhagic_stroke",
+    "aa_early_colorectal_cancer"
+  ),
+  Feature_description = c(
+    "Tobacco smoking (ever recorded)",
+    "Female sex",
+    "Age at cohort entry (years)",
+    "Early-onset unintentional injury (precocity score)",
+    "Early-onset intentional self-harm (precocity score)",
+    "Obesity (baseline or pre-HCC record)",
+    "Calendar year of cohort entry (2011–2019)",
+    "Early-onset dementia (precocity score)",
+    "Early-onset ischaemic heart disease (precocity score)",
+    "Early-onset congestive heart failure (precocity score)",
+    "Early-onset atrial fibrillation (precocity score)",
+    "Early-onset chronic pancreatitis (precocity score)",
+    "Arterial hypertension (baseline or pre-HCC record)",
+    "Ecological deprivation index (FDep15 quintiles, Q1–Q5)",
+    "Early-onset acute pancreatitis (precocity score)",
+    "Early-onset head and neck cancer (precocity score)",
+    "Hyperlipidaemia (baseline or pre-HCC record)",
+    "Early-onset ischaemic stroke (precocity score)",
+    "Early-onset haemorrhagic stroke (precocity score)",
+    "Early-onset colorectal cancer (precocity score)"
+  ),
+  Gain = c(
+    0.4259, 0.2568, 0.1281, 0.0278, 0.0195,
+    0.0186, 0.0142, 0.0141, 0.0117, 0.0114,
+    0.0101, 0.0091, 0.0084, 0.0068, 0.0063,
+    0.0055, 0.0053, 0.0038, 0.0036, 0.0028
+  ),
+  Cover = c(
+    0.0528, 0.0492, 0.1509, 0.0396, 0.0376,
+    0.0221, 0.0591, 0.0370, 0.0520, 0.0447,
+    0.0287, 0.0326, 0.0255, 0.0417, 0.0373,
+    0.0266, 0.0247, 0.0285, 0.0296, 0.0325
+  ),
+  Frequency = c(
+    0.0359, 0.0425, 0.1602, 0.0403, 0.0319,
+    0.0451, 0.0942, 0.0359, 0.0517, 0.0480,
+    0.0414, 0.0224, 0.0282, 0.0649, 0.0238,
+    0.0183, 0.0330, 0.0341, 0.0198, 0.0286
+  )
+)
+
+colnames(t_s8) <- c("Variable code", "Clinical / methodological description", "Gain", "Cover", "Frequency")
+knitr::kable(t_s8, row.names = FALSE, digits = 4, align = c("l", "l", "r", "r", "r"))
+
+```
+
+*Note. AUD, alcohol use disorder; FDep, French ecological deprivation index. Top 20 features ranked by split gain in the primary extrahepatic gradient-boosted classifier (V4b (primary)), trained exclusively on baseline demographics, socioeconomic deprivation (fdep_i, quintiles), cohort entry year (entry_year), smoking status (smoke), cardiometabolic traits (obes, obesity; htn, hypertension; lipid, hyperlipidaemia), and continuous age-at-onset precocity scores (aa_early_, defined as max(0, (85 - age at diagnosis) / (85 - 18)) for hospital diagnoses recorded within 365 days of cohort entry). All hepatic diagnoses (cirrhosis, hepatic decompensation, viral hepatitis, and other chronic liver diseases), the Quan-Charlson comorbidity index, and follow-up duration were strictly excluded. Gain denotes each feature's relative contribution to reducing training loss across splits; Cover denotes the relative share of observations affected by splits on that feature; and Frequency denotes the relative proportion of all tree splits using that feature.*
+
+
+## Table S9. Mediation Analysis: Adjusted Hazard Ratios for Incident HCC Before and After Cirrhosis/Decompensation Adjustment
+
+```{r table_s9}
+t_s9 <- as.data.frame(sd$HR_phenotype)
+kable(t_s9, row.names = FALSE, digits = 3)
+
+```
+
+*Note. AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma; HR, hazard ratio. Cause-specific Cox proportional hazards models on the age timescale evaluating the risk of incident HCC across mutually exclusive baseline exposure groups (hidden subclinical AUD [sAUD] candidates and coded AUD versus residual uncoded patients) before and after adjustment for structural cirrhosis and hepatic decompensation. Attenuation of the log-hazard ratio upon mediator adjustment quantifies the proportion of excess HCC risk mediated through overt clinical cirrhosis versus direct or pre-cirrhotic pathways.*
+
+
+## Table S10. Non-Hierarchical Multi-Aetiological Overlap Across All 14,732 Incident HCC Cases (2023 SLD Nomenclature)
+
+```{r table_s10}
+t_s10 <- as.data.frame(sh$overlap_combinations)
+t_s10[[2]] <- fmt_n(as.numeric(t_s10[[2]]))
+if (is.numeric(t_s10[[3]])) {
+  t_s10[[3]] <- sprintf("%.1f", t_s10[[3]])
+}
+colnames(t_s10) <- c("Concurrent recorded driver combination", "HCC cases (n)", "Share of all HCC (%)")
+kable(t_s10, row.names = FALSE, align = c("l", "r", "r"))
+
+```
+
+*Note. AUD, alcohol use disorder; HCC, hepatocellular carcinoma; SLD, steatotic liver disease. Non-hierarchical cross-classification of all concurrent recorded aetiological factors (coded AUD, metabolic syndrome defined as two or more of obesity, hypertension, and hyperlipidaemia, chronic viral hepatitis B/C/D, and other chronic liver diseases) across all 14,732 incident HCC cases under the 2023 multisociety SLD nomenclature, demonstrating that 36.6% of HCCs occur with two or more concurrent drivers and that combined alcohol and metabolic dysfunction (MetALD profile, 25.0%) is the single most frequent presentation.*
+
+## Table S11. Rubin-Pooled Multivariable Cause-Specific Cox Models for Incident HCC ($M = 20$ Imputations)
+
+```{r table_s11}
+t_s11 <- as.data.frame(se$hr_table)
+
+term_map <- c(
+  "Alcohol" = "Alcohol",
+  "Liver disease" = "Concomitant liver-related risk factors (viral B/C/D or other)",
+  "Alcohol x liver (interaction)" = "Alcohol × liver-related risk factors (interaction)",
+  "Smoking" = "Smoking",
+  "Metabolic syndrome" = "Metabolic syndrome"
+)
+t_s11$Term <- ifelse(t_s11$term %in% names(term_map), term_map[t_s11$term], as.character(t_s11$term))
+
+fmt_hr_val <- function(x) {
+  ifelse(x >= 10, sprintf("%.1f", x),
+         ifelse(x >= 1, sprintf("%.2f", x), sprintf("%.3f", x)))
+}
+
+t_s11$`aHR (95% CI)` <- paste0(
+  fmt_hr_val(t_s11$HR), " (",
+  fmt_hr_val(t_s11$lo95), "–",
+  fmt_hr_val(t_s11$hi95), ")"
+)
+
+t_s11_out <- t_s11[, c("model", "Term", "aHR (95% CI)")]
+colnames(t_s11_out) <- c("Model", "Term", "aHR (95% CI)")
+
+kable(t_s11_out, row.names = FALSE, align = c("l", "l", "r"))
+
+```
+
+*Note. aHR, adjusted hazard ratio; AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma; PU, positive-unlabelled. Adjusted cause-specific hazard ratios for incident HCC from multivariable Cox proportional hazards models on the age timescale (adjusted for sex, ecological deprivation quintiles, and a 3-degree-of-freedom natural spline for the Quan–Charlson comorbidity index; cirrhosis and hepatic decompensation deliberately omitted as causal mediators), with liver-event-free death treated as censoring. To reflect uncertainty in true alcohol exposure, hidden subclinical AUD was multiply imputed (M = 20 draws) and combined by Rubin's rules. The naive model counts only coded AUD; the two corrected models incorporate hidden subclinical AUD, yielding a lower bound (anchored to the temporal rise in AUD coding over time, 11.1%) and an upper bound (anchored to the extrahepatic PU detection model, exploratory). The per-patient aHR for alcohol is higher under the lower bound (7.81) than under the upper bound (6.72): adding more unrecorded drinkers dilutes average clinical severity within the exposed group and lowers the per-patient hazard ratio while increasing the population attributable fraction (Table 4).*
+
+
+## Table S12. Additive-Scale Synergy (RERI, Attributable Proportion, and Synergy Index) Between Alcohol and Concomitant Liver Disease
+
+```{r table_s12}
+t_s12 <- as.data.frame(res$stage_e$interaction_table)
+t_s12_disp <- data.frame(
+  Model = t_s12$model,
+  `Joint aHR (HR11)` = sprintf("%.2f", t_s12$HR11),
+  `RERI (95% CI)` = sprintf("%.2f (%.2f to %.2f)", t_s12$RERI, t_s12$RERI_lo, t_s12$RERI_hi),
+  `AP (95% CI)` = sprintf("%.3f (%.3f to %.3f)", t_s12$AP, t_s12$AP_lo, t_s12$AP_hi),
+  `Synergy index S (95% CI)` = sprintf("%.2f (%.2f to %.2f)", t_s12$S, t_s12$S_lo, t_s12$S_hi),
+  check.names = FALSE
+)
+kable(t_s12_disp, row.names = FALSE, align = c("l", "r", "c", "c", "c"))
+
+```
+
+*Note. AP, attributable proportion due to interaction; AUD, alcohol use disorder; CI, confidence interval; HR11, joint adjusted hazard ratio for doubly exposed patients (alcohol exposure plus concomitant viral or other chronic liver disease) relative to doubly unexposed patients; PU, positive–unlabeled; RERI, relative excess risk due to interaction (HR11 − HR10 − HR01 + 1; >0 indicates supra-additive synergy); S, Rothman synergy index ([HR11 − 1] / [(HR10 − 1) + (HR01 − 1)]; >1 indicates supra-additive synergy). Estimates are derived from Rubin-pooled multivariable cause-specific Cox models on the age timescale (M = 20 imputations; 500,000-patient subsamples per draw) adjusted for sex, social deprivation quintile (FDep15), natural cubic splines of Charlson comorbidity index (df = 3), smoking, and metabolic syndrome, with standard errors obtained via the multivariate delta method.*
+
+
+## Table S13. Fine–Gray Subdistribution Hazard Models Accounting for Competing Mortality
+
+```{r table_s13}
+t_s13 <- res$stage_e$fine_gray
+kable(t_s13, row.names = FALSE, digits = 3)
+```
+
+*Note. AUD, alcohol use disorder; CI, confidence interval; PU, positive–unlabeled; sHR, subdistribution hazard ratio. Subdistribution hazard ratios for incident hepatocellular carcinoma were estimated via Fine–Gray competing-risks regression on the age timescale (with delayed entry and hepatocellular carcinoma–free death treated as a competing event), pooled across M=10 multiple-imputation draws (200,000-patient random subsamples per draw) using Rubin's rules and adjusted for sex, social deprivation quintile (FDep15), natural cubic splines of Charlson comorbidity index (df = 3), smoking, and metabolic syndrome.*
+
+
+## Table S14. Incidence of HCC and of HCC-Free Decompensation by Driver, on Shared Person-Time
+
+```{r table_s14}
+t_s14 <- as.data.frame(sg$incidence_by_driver)[, c(
+  "driver", "n", "person_years",
+  "HCC", "inc_HCC_per1000py",
+  "decomp", "inc_decomp_per1000py",
+  "death", "inc_death_per1000py"
+)]
+colnames(t_s14) <- c(
+  "Driver group", "Cohort (n)", "Person-years",
+  "HCC (n)", "HCC rate (/1,000 py)",
+  "Decomp. (n)", "Decomp. rate (/1,000 py)",
+  "Competing death (n)", "Death rate (/1,000 py)"
+)
+kable(
+  t_s14,
+  row.names = FALSE,
+  digits = 2,
+  format.args = list(big.mark = ","),
+  align = c("l", rep("r", 8))
+)
+```
+
+*Note. AUD, alcohol use disorder; HCC, hepatocellular carcinoma; MASLD, metabolic dysfunction-associated steatotic liver disease; py, person-years. Cause-specific incidence rates (per 1,000 person-years) for incident HCC, HCC-free decompensated cirrhosis (decomp), and competing death. Patients are categorized by mutually exclusive etiological drivers using a shared person-time denominator. Notably, officially coded alcohol use is the only driver for which the incidence rate of decompensation substantially exceeds that of HCC (by a ratio of approximately 2:1). This epidemiological pattern is consistent with alcohol exerting a predominantly cirrhogenic effect (driving advanced fibrosis and liver failure) rather than a directly carcinogenic one.*
+
+
+
+## Table S15. Mutually Exclusive First-Event Competing-Risk Disposition by Baseline Driver Group
+
+```{r table_s15}
+t_s15 <- as.data.frame(sg$disposition_by_driver)[, c(
+  "driver3", "N", "HCC", "pct_HCC", "decomp", "pct_decomp",
+  "death", "pct_death", "censor", "pct_censor"
+)]
+colnames(t_s15) <- c(
+  "Driver group", "Cohort (n)",
+  "HCC (n)", "HCC (%)",
+  "Decomp. (n)", "Decomp. (%)",
+  "Competing death (n)", "Competing death (%)",
+  "Censored (n)", "Censored (%)"
+)
+kable(
+  t_s15,
+  row.names = FALSE,
+  digits = 1,
+  format.args = list(big.mark = ","),
+  align = c("l", rep("r", 9))
+)
+
+```
+
+*Note. AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma; sAUD, subclinical alcohol use disorder. Mutually exclusive first-event disposition across the four competing states (incident HCC, HCC-free decompensated cirrhosis [decomp], extrahepatic/liver-event-free death or palliative care, and administrative censoring) by baseline driver group in the analytic cohort (n = 2,350,526). Among patients experiencing a first liver event, clinically coded AUD is the only group in which inaugural hepatic decompensation outnumbers inaugural HCC (10,258 [5.9%] vs 7,239 [4.2%]), whereas hidden sAUD candidates present predominantly with inaugural HCC rather than prior decompensation (2,800 [0.3%] vs 1,676 [0.2%]; trajectory routing odds ratio 2.80, 95% CI 2.60–3.02).*
+
+
+## Table S16. Time-Varying Cox Regression Updating Official AUD Coding Status (`aud_tv`) Over Follow-Up
+
+
+```{r table_s16}
+t_s16 <- as.data.frame(sf$HR_timevarying)
+if (all(c("HR", "lo95", "hi95") %in% names(t_s16))) {
+  t_s16[["aHR (95% CI)"]] <- sprintf("%.2f (%.2f–%.2f)", t_s16$HR, t_s16$lo95, t_s16$hi95)
+  t_s16 <- t_s16[, !names(t_s16) %in% c("HR", "lo95", "hi95"), drop = FALSE]
+}
+kable(t_s16, row.names = FALSE, digits = 3)
+
+```
+
+*Note. AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma; HR, hazard ratio; sAUD, subclinical alcohol use disorder. Hazard ratios from time-varying cause-specific Cox regression models for incident HCC on the age timescale among patients uncoded for AUD at baseline. Official AUD coding is modelled as a time-updated covariate (aud_tv), turning on at the exact date of first recorded AUD diagnosis, and evaluated jointly with baseline extrahepatic model-flagged candidacy (sAUD_candidate), concomitant liver disease, and metabolic syndrome. The primary model estimates the total effect of baseline sAUD candidacy by excluding structural cirrhosis and hepatic decompensation as causal mediators on the pathway to HCC. The sensitivity model additionally adjusts for time-updated cirrhosis and decompensation; conditioning on these mediators attenuates the baseline flag toward or below unity (aHR 0.93), which reflects expected causal mediation rather than evidence against the phenotype.*
+
+
+
+## Table S17. Decile Calibration of Baseline Extrahepatic sAUD Score Against 10-Year Incident Official AUD Coding
+
+```{r table_s17}
+t_s17 <- as.data.frame(sf$calibration_deciles)
+kable(t_s17, row.names = FALSE, digits = 3)
+
+```
+
+*Note. AUD, alcohol use disorder; CI, confidence interval; sAUD, subclinical alcohol use disorder. Calibration of the baseline extrahepatic sAUD detection score against a prospective clinical proxy—subsequent first official hospital AUD diagnosis—among patients uncoded for AUD at baseline. Predicted-risk deciles are compared with observed incident official AUD coding rates (with 95% CIs); the gap represents predicted minus observed coding. The persistent gap quantifies residual clinical under-ascertainment, which is expected because future hospital coding captures only the subset of occult alcohol exposure that eventually crosses the threshold for diagnostic recording (providing a lower bound on true prevalence). Observed AUD coding rose monotonically across deciles and the baseline score discriminated future official coding well (Harrell's C-index = 0.81), confirming accurate risk ordering.*
+
+
+
+## Table S18. STROBE Statement Checklist for Cohort Studies
+
+```{r table_s18}
+
+t_s18 <- tibble::tribble(
+  ~Item, ~Recommendation, ~`Location in manuscript / SDC`, ~Page, ~Status,
+  "1a", "Indicate the study's design with a commonly used term in the title or abstract.", "Title ('a nationwide cohort study') and Abstract, Approach paragraph.", "pp. 1–2", "Reported",
+  "1b", "Provide in the abstract an informative and balanced summary of what was done and found.", "Structured Abstract (Background & Aims, Approach & Results, Conclusions).", "p. 2", "Reported",
+  "2", "Explain the scientific background and rationale for the investigation.", "Introduction, paragraphs 1–3 (SLD/MetALD nomenclature; T2D–alcohol synergy; under-measurement of alcohol).", "p. 3", "Reported",
+  "3", "State specific objectives, including any prespecified hypotheses.", "Introduction, final paragraph.", "pp. 3–8", "Reported",
+  "4", "Present key elements of study design early in the paper.", "Methods, 'Data source, cohort, and follow-up' (nationwide cohort, age timescale, delayed entry, competing risks).", "p. 4", "Reported",
+  "5", "Describe the setting, locations, relevant dates (recruitment, exposure, follow-up, data collection).", "Methods, 'Data source, cohort, and follow-up' (PMSI, France, 2011–2020).", "p. 4", "Reported",
+  "6a", "Give eligibility criteria and sources/methods of participant selection; describe methods of follow-up.", "Methods (T2D/no type-1 or other-diabetes code; 3-year HCC washout; positive follow-up requirement); SDC Figure 1.", "p. 4; SDC Figure 1", "Reported",
+  "6b", "For matched studies, give matching criteria and numbers of exposed/unexposed.", "Not applicable — not a matched design.", "N/A", "Not applicable",
+  "7", "Clearly define all outcomes, exposures, predictors, confounders, and effect modifiers; give diagnostic criteria.", "Methods ('Exposures and covariates'; 'Data source...'); Table S1 (code dictionary).", "pp. 4–10; Table S1", "Reported",
+  "8", "For each variable, give sources of data and methods of assessment; describe comparability across groups.", "Methods (ICD-10/CCAM coding via PMSI); Table S1; PU learning, XGBoost, and SHAP ascertainment.", "pp. 4–10; Table S1", "Reported",
+  "9", "Describe any efforts to address potential sources of bias.", "Methods (3-year washout; leakage-audited alcohol-free detection model; design-based lower bound); Results (sex detection gap).", "pp. 5, 7", "Reported",
+  "10", "Explain how the study size was arrived at.", "Methods — exhaustive national administrative cohort meeting eligibility criteria; SDC Figure 1.", "p. 4; SDC Figure 1", "Reported",
+  "11", "Explain how quantitative variables were handled; describe groupings and why.", "Table 1 note; age handled continuously as the analysis timescale; metabolic syndrome defined in Methods (>= 2 of 3 criteria).", "pp. 5; Table 1", "Reported",
+  "12a", "Describe all statistical methods, including those for confounding.", "Methods, 'Comparing the two liver trajectories' (cause-specific Cox model, age timescale/delayed entry, interaction; cirrhosis as mediator).", "p. 6", "Reported",
+  "12b", "Describe methods used to examine subgroups and interactions.", "Methods/Results — sex-stratified detection/prevalence analysis (Table 3); alcohol x liver-risk-factor interaction and RERI (Table S12).", "pp. 6, 13–14, p. 13; Table S12", "Reported",
+  "12c", "Explain how missing data were addressed.", "Methods (no covariate imputed; missing values retained as an 'unknown' category); hidden alcohol multiply imputed (M = 20 draws, Rubin's rules; Table S11).", "p. 5; Table S11", "Reported",
+  "12d", "If applicable, explain how loss to follow-up was addressed.", "Methods (censoring at first HCC, HCC-free death/palliative care, or December 31, 2020; strictly positive observed follow-up).", "p. 4", "Reported",
+  "12e", "Describe any sensitivity analyses.", "Fine–Gray subdistribution-hazard analysis (Table S13); design-based lower bound vs model-based upper bound.", "p. 1; Table S13", "Reported",
+  "13a", "Report numbers of individuals at each stage of the study.", "SDC Figure 1 (flow diagram); Results, 'The cohort' (2,350,526 patients; 14,732 incident HCC).", "p. 7; SDC Figure 1", "Reported",
+  "13b", "Give reasons for non-participation at each stage.", "Methods (exclusion of type-1/other-diabetes codes; 2011–2013 HCC washout; non-positive follow-up); SDC Figure 1.", "p. 4; SDC Figure 1", "Reported",
+  "13c", "Consider use of a flow diagram.", "SDC Figure 1.", "SDC Figure 1", "Reported",
+  "14a", "Give characteristics of study participants and information on exposures/confounders.", "Table 1 (baseline characteristics by driver category).", "pp. 28–30", "Reported",
+  "14b", "Indicate number of participants with missing data for each variable of interest.", "Methods — administrative coding is complete by construction; missingness handled as an explicit 'unknown' category.", "pp. 4–10", "Reported",
+  "14c", "Summarise follow-up time.", "Table 1, 'Follow-up, years, median [IQR]' row.", "pp. 28–30", "Reported",
+  "15", "Report numbers of outcome events or summary measures over time.", "Results, 'The cohort' (14,732 incident HCC; by driver category in Table 1); Table 2 (HCC incidence per 1,000 person-years).", "pp. 7, 28–31", "Reported",
+  "16a", "Give unadjusted and confounder-adjusted estimates with precision (95% CI); state which confounders were adjusted for and why.", "Results throughout (HRs, attributable fractions with 95% CI); Tables 2–4; Tables S9, S11, S12, S15, S16.", "pp. 7–17, 31–33; Tables S9–S16", "Reported",
+  "16b", "Report category boundaries when continuous variables were categorised.", "Table 1 note (driver-category definitions); Methods (metabolic syndrome >= 2 of 3 criteria).", "pp. 5; Table 1", "Reported",
+  "16c", "If relevant, translate relative-risk estimates into absolute risk for a meaningful time period.", "Table 2 (HCC incidence per 1,000 person-years, by driver and sex).", "p. 1", "Reported",
+  "17", "Report other analyses done (subgroups, interactions, sensitivity analyses).", "Non-hierarchical overlap (Figure 2; Table S10); Fine–Gray analysis (Table S13); competing-risk routing (Figure 3; Tables S14–S15); sex-stratified analysis (Table 3).", "pp. 28–32; Tables S10–S15", "Reported",
+  "18", "Summarise key results with reference to study objectives.", "Discussion, opening paragraph; Abstract, Conclusions.", "pp. 2, 18", "Reported",
+  "19", "Discuss limitations, sources of potential bias or imprecision, direction and magnitude.", "Discussion, penultimate paragraph (claims-based data, single-country coding setting, selected-at-random assumption).", "pp. 19–20", "Reported",
+  "20", "Give a cautious overall interpretation considering objectives, limitations, multiplicity of analyses, and other evidence.", "Discussion, closing paragraph.", "p. 13", "Reported",
+  "21", "Discuss the generalisability (external validity) of the study results.", "Discussion, limitations paragraph ('single-country coding setting' and transportability to other health systems).", "pp. 19–20", "Reported",
+  "22", "Give the source of funding and the role of the funders.", "Title page and Methods ('Financial support and sponsorship').", "p. 1", "Reported"
+)
+knitr::kable(t_s18, row.names = FALSE, align = c("l", "l", "l", "l", "l"))
+
+```
+
+*Note. AF, attributable fraction; AI, artificial intelligence; AUD, alcohol use disorder; CI, confidence interval; CNAM, Caisse Nationale de l'Assurance Maladie; CNIL, Commission Nationale de l'Informatique et des Libertés; D, development; E, evaluation; GDPR, General Data Protection Regulation; HCC, hepatocellular carcinoma; HR, hazard ratio; ICD-10, International Classification of Diseases, 10th Revision; INDS, Institut National des Données de Santé; N/A, not applicable; PMSI, Programme de Médicalisation des Systèmes d'Information; PU, positive–unlabelled; SDC, Supplemental Digital Content; SHAP, SHapley Additive exPlanations; SLD, steatotic liver disease; SNDS, Système National des Données de Santé; T2D, type 2 diabetes; TRIPOD+AI, Transparent Reporting of a multivariable prediction model for Individual Prognosis Or Diagnosis + Artificial Intelligence. 'Not applicable' items reflect that the machine-learning component serves as a population-level latent-exposure detection instrument within an aetiological burden estimation, rather than a clinical prediction model intended for individual patient deployment.*
+
+
+## Table S19. TRIPOD+AI Statement Checklist for Clinical Prediction Models
+
+```{r}
+
+t_s19 <- tibble::tribble(
+  ~Item, ~`TRIPOD+AI topic`, ~Page, ~`Alignment and location in manuscript`,
+  "1", "Title", "p. 1", "Title identifies a nationwide cohort study using PU/gradient-boosted modelling to detect a latent exposure (hidden model-flagged alcohol); target population (T2D) and outcome (HCC) named.",
+  "2", "Abstract", "p. 2", "Structured Abstract covers PMSI data source, model type (XGBoost/PU), feature set, SHAP phenotyping, Rubin-pooled Cox AF, performance/validation, and limitations.",
+  "3a", "Background / healthcare context", "p. 3", "Introduction: diagnostic/aetiological context of under-coded alcohol in the SLD framework; rationale for a detection model.",
+  "3b", "Target population / intended purpose", "p. 4", "Methods (cohort) and scope note: model estimates a population-level latent-exposure prior, not individual care guidance.",
+  "3c", "Health inequalities", "pp. 7–14, 18", "Results (sex) and Discussion: detection gap by sex (lower labelling frequency in women at similar prevalence); deprivation handled explicitly.",
+  "4", "Objectives", "pp. 2, 7–8", "Introduction (final paragraph) and Abstract: quantify coded and hidden model-flagged alcohol contribution to HCC; model development for exposure detection, not external validation.",
+  "5a", "Source of data", "p. 4", "Methods (data source): French PMSI, exhaustive public/private admissions, universal coverage; rationale and representativeness stated.",
+  "5b", "Dates", "p. 4", "Methods (data source): 2011–2020; 3-year washout (2011–2013); follow-up to December 31, 2020.",
+  "6a", "Setting / centres", "p. 4", "Methods (data source): nationwide (France), all hospitals contributing to PMSI.",
+  "6b", "Eligibility", "p. 4", "Methods (data source): adults with T2D, no type-1/other-diabetes code, incident-HCC washout, strictly positive follow-up.",
+  "6c", "Treatments", "N/A", "Not applicable as a model input; no treatment-based eligibility; cirrhosis/decompensation handled as mediators/adjusters where specified.",
+  "7", "Data preparation", "pp. 4–10; SDC Tables 1, 6", "Methods (exposures/covariates) and Stage D: alcohol-free, leakage-audited feature set; missing covariates kept as an explicit 'unknown' category; ICD-10 harmonisation; code dictionary (Table S1).",
+  "8a", "Outcome definition", "p. 4", "Methods (data source): incident HCC from validated ICD-10 clusters; near-perfect PMSI specificity; no predictor used to define the outcome.",
+  "8b", "Outcome assessors", "N/A", "Not applicable: outcome ascertained from coded discharge data, not subjective reads.",
+  "8c", "Outcome blinding / leakage", "p. 5", "Methods (statistical analysis): alcohol-derived codes excluded from the detection feature set to prevent label leakage.",
+  "9a", "Initial predictors", "p. 5; Table S6", "Methods (statistical analysis) / Stage D: disjoint clinical feature set chosen a priori to exclude alcohol-derived features.",
+  "9b", "Predictor definition", "pp. 4–10", "Methods (exposures/covariates): metabolic syndrome, Quan-Charlson, deprivation quintiles, viral hepatitis.",
+  "9c", "Predictor assessors", "N/A", "Not applicable: predictors derived from coded data, no subjective interpretation.",
+  "10", "Sample size", "p. 7", "Methods/Results: full national cohort (2,350,526; 14,732 incident HCC events); no sampling; events-per-variable far exceeds conventional thresholds.",
+  "11", "Missing data", "p. 5; Table S11", "Methods (exposures/covariates): no synthetic covariate imputation; missing values kept as their own category; hidden model-flagged alcohol multiply imputed (M = 20) only at the AF stage.",
+  "12a", "Data used / partitioning", "pp. 5–11; Table S4", "Methods (statistical analysis): single national cohort; PU class prior and bootstrap CIs; validated against design-based floor and prospective coding.",
+  "12b", "Predictor handling", "pp. 4–10", "Methods (exposures/covariates): categorical handling and quintile binning specified.",
+  "12c", "Model type / building / internal validation", "p. 5; Table S6", "Methods (statistical analysis) / Stage D: XGBoost binary:logistic, max_depth = 4, scale_pos_weight; 5-fold out-of-fold validation and bootstrap for class-prior stability.",
+  "12d", "Heterogeneity across clusters", "pp. 6, 13–14", "Sex-stratified labelling frequency and class prior reported; single-country setting noted.",
+  "12e", "Performance measures", "p. 8; Table S9", "Stage D / Results: labelling-propensity scores; unadjusted vs cirrhosis-adjusted HRs as circularity control; triangulation against age-mixture ceiling.",
+  "12f", "Model updating", "N/A", "Not applicable: no recalibration/refitting for deployment.",
+  "12g", "Prediction calculation", "Table S6; Code", "SDC/code: out-of-fold predictions generated from the released XGBoost pipeline (item 18f).",
+  "13", "Class imbalance", "pp. 5–11; Table S6", "Methods (statistical analysis): scale_pos_weight given the minority coded-AUD class; impact discussed via PU de-biasing and bounding.",
+  "14", "Fairness", "pp. 7–14, 18–19", "Results/Discussion: sex-fairness analysed (detection vs prevalence); deprivation retained rather than dropped.",
+  "15", "Model output", "pp. 5–11", "Methods (statistical analysis): per-patient propensity / class prior used to derive a population latent-exposure band; no clinical risk thresholds proposed.",
+  "16", "Performance evaluation", "p. 8; Table S9", "Results: HRs, age-mixture triangulation, prospective concordance with later coding (Harrell's C = 0.81); competing risks and delayed entry on the age scale.",
+  "17", "Ethics / governance", "pp. 4, 15", "Pseudonymised PMSI records within the French National Health Data System (SNDS); compliant with the French Data Protection Act and GDPR under CNIL MR-004 (INDS registration 917240; CNIL DR-2017-404). Individual consent waived.",
+  "18a", "Registration", "pp. 4, 15", "INDS registration number 917240; CNIL registration number DR-2017-404. No clinical-trial registry applies to retrospective administrative data.",
+  "18b", "Protocol", "p. 15", "Analysis plan specified in Methods and reproducible from released code (DOI: 10.5281/zenodo.21327557).",
+  "18c", "Funding", "p. 1", "Title page and Methods ('Financial support and sponsorship'; partly funded by the CEA AIDAS project).",
+  "18d", "Conflicts of interest", "p. 1", "Disclosed in Declaration of interests (ET, LP, and VM report relationships with pharmaceutical companies; remaining authors declare no competing interests).",
+  "18e", "Data availability", "p. 15", "PMSI/SNDS data available to authorised researchers via CNAM / Health Data Hub under CNIL authorisation.",
+  "18f", "Code availability", "p. 15", "Full pipeline (Stage 0; Stages A–H) at [https://github.com/demosthenes-group/t2d-saud-hcc](https://github.com/demosthenes-group/t2d-saud-hcc) and DOI: 10.5281/zenodo.21453958.",
+  "19", "Patient and public involvement", "p. 4", "Patients or the public were not involved in the design, conduct, reporting, or dissemination plans of this research.",
+  "20a", "Participant flow", "p. 7; SDC Figure 1", "Results and SDC Figure 1: 3,955,245 -> 2,909,441 -> 2,883,684 -> 2,863,560 -> 2,350,526 analytic cohort.",
+  "20b", "Participant characteristics", "pp. 28–30", "Table 1 (baseline characteristics by driver).",
+  "20c", "Development vs evaluation comparison", "N/A", "Not applicable: single cohort; detection model evaluated internally (5-fold OOF) and prospectively.",
+  "21", "Participants / events in analysis", "pp. 7, 28–30; Tables S2–S7", "Results: 14,732 incident HCC; per-driver and per-sex counts in Table 1 and Supplementary Tables S2–S7.",
+  "22", "Model specification", "Tables S6, S8", "Stage D / SDC: XGBoost hyperparameters and feature set fully specified; reproducible from released object/code.",
+  "23", "Model performance", "pp. 7–14; Tables S4, S9, S17", "Tables S4, S9, S17; Results: class prior with bootstrap CIs, triangulation, circularity-adjusted HRs, 10-year prospective calibration.",
+  "24", "Model updating", "N/A", "Not applicable: no updating/recalibration step.",
+  "25", "Interpretation", "pp. 18–19", "Discussion: interpretation including sex-fairness and the metabolic-artefact reasoning, in the context of prior evidence.",
+  "26", "Limitations", "pp. 19–20", "Discussion: claims-based data, single-country setting, selected-at-random assumption constrained by the design-based bound.",
+  "27a", "Usability / user interaction", "N/A", "Not applicable: analytic instrument for burden estimation, not an interactive clinical tool.",
+  "27b", "Future research / generalisability", "pp. 19–20", "Discussion: replication in other coding systems and countries; implications for screening and trial design."
+)
+knitr::kable(t_s19, row.names = FALSE, align = c("l", "l", "l", "l"))
+```
+
+
+## Table S20. GATHER Statement Checklist for Global Health Estimates
+
+```{r}
+t_s20 <- tibble::tribble(
+  ~Item, ~Recommendation, ~`Location in manuscript / SDC`, ~Page, ~Status,
+  "1", "Define the indicator(s), populations (age, sex, geographic entities), and time period(s) for which estimates were made.", "Introduction, final paragraph, and Methods (coded and hidden-corrected alcohol-attributable fraction of HCC and HCC-free decompensation; adults with T2D in France, 2011–2020).", "pp. 3–8, 11", "Reported",
+  "2", "List the funding sources for the work.", "Title page and Methods ('Financial support and sponsorship').", "p. 1", "Reported",
+  "3", "Describe how the data were identified and accessed.", "Methods, 'Data source, cohort, and follow-up' (PMSI within SNDS under CNIL authorisation); Data sharing statement.", "pp. 4, 15", "Reported",
+  "4", "Specify inclusion/exclusion criteria; identify all ad hoc exclusions.", "Methods (T2D only, no type-1/other-diabetes code; 3-year HCC washout 2011–2013; strictly positive observed follow-up); SDC Figure 1.", "p. 4; SDC Figure 1", "Reported",
+  "5", "Provide information on all included data sources and their main characteristics.", "Methods — single source (PMSI): nationwide, all public/private acute, day-case and post-acute admissions, 2011–2020, ICD-10/CCAM coding, N = 2,350,526 adults with T2D; Table S1.", "p. 4; Table S1", "Reported",
+  "6", "Identify and describe categories of input data with potentially important biases.", "Discussion, limitations paragraph (claims-based coding, single-country setting); Results, sex-stratified detection-gap analysis (Table 3).", "pp. 7–14, 19–20", "Reported",
+  "7", "Describe and give sources for other data inputs not synthesised as part of the study.", "Not applicable — no external data source was combined with the PMSI extraction.", "N/A", "Not applicable",
+  "8", "Provide all data inputs in an extractable file format, incl. metadata; give a contact for data that cannot be shared.", "Data sharing statement — individual-level PMSI/SNDS data protected by law; access via CNAM/Health Data Hub under CNIL authorisation; code dictionary provided in Table S1.", "p. 15; Table S1", "Reported",
+  "9", "Provide a conceptual overview of the data-analysis method (a diagram may help).", "Methods, 'Statistical analysis' (narrative overview of PU-learning, SHAP-phenotyping, and Cox/RERI/Fine–Gray pipeline).", "pp. 4–12", "Reported",
+  "10", "Provide a detailed description of all analysis steps, incl. mathematical formulae.", "Methods, 'Statistical analysis' (Elkan–Noto class prior, leakage-audited XGBoost/SHAP, cause-specific Cox with interaction, RERI, Fine–Gray, time-varying Cox, Rubin's rules); code in Data sharing.", "pp. 4–12, 22", "Reported",
+  "11", "Describe how candidate models were evaluated and the final model(s) selected.", "Methods (alcohol-free, leakage-audited feature set); Table S6 (feature architectures); Table S8 (feature importance); Table S19 (TRIPOD+AI).", "Tables S6, S8, S19", "Reported",
+  "12", "Provide results of model-performance evaluation and any relevant sensitivity analysis.", "Results, 'Prospective validation' (Harrell's C 0.81, calibration slope 0.86; Table S17); Fine–Gray analysis (Table S13); circularity check (Table S9).", "pp. 16–17; Tables S9, S13, S17", "Reported",
+  "13", "Describe methods for calculating uncertainty; state which sources were and were not accounted for.", "Methods (design-based lower bound vs model-based upper bound; M = 20 Rubin's rules; bootstrap 95% CI); Discussion notes the unverifiable PU 'selected-at-random' assumption.", "pp. 4–12, 19–20", "Reported",
+  "14", "State how analytic/statistical source code can be accessed.", "Data sharing statement: complete analysis code at [https://github.com/demosthenes-group/t2d-saud-hcc](https://github.com/demosthenes-group/t2d-saud-hcc) and DOI: 10.5281/zenodo.21453958.", "p. 15", "Reported",
+  "15", "Provide published estimates in a file format from which data can be efficiently extracted.", "Tables 1–4 and Tables S1–S20 provided in editable Word format alongside JSON/CSV outputs on GitHub/Zenodo.", "pp. 5–44; Tables S1–S20", "Reported",
+  "16", "Report a quantitative measure of the uncertainty of the estimates.", "Throughout Results — 95% CIs on HRs and prevalence estimates; attributable-fraction lower/upper bounds (Tables 3–4); Monte-Carlo SD across imputations.", "pp. 7–17, 31–33", "Reported",
+  "17", "Interpret results in light of existing evidence; describe reasons for changes if updating previous estimates.", "Discussion (compares with prior T2D cohort findings and coding-sensitivity literature).", "pp. 18–19", "Reported",
+  "18", "Discuss limitations, including modelling assumptions or data limitations affecting interpretation.", "Discussion, limitations paragraph (claims-based data; single-country coding setting; unverifiable PU 'selected-at-random' assumption constrained via design-based lower bound).", "pp. 19–20", "Reported"
+)
+knitr::kable(t_s20, row.names = FALSE, align = c("l", "l", "l", "l", "l"))
+```
+
+
+---
+
+# SDC Figures
+
+## Figure S1. STROBE study flow diagram from 3,955,245 patients with any diabetes code (E10–E14) to the 2,350,526 exclusive type 2 diabetes (E11) analytic cohort (14,732 incident HCC cases).
+
+```{r figS1, out.width="100%"}
+
+knitr::include_graphics("../../Figures_Hepatology/FigS1_flowchart.png")
+
+```
+
+## Figure S2: Age-at-HCC distribution mixture decomposition by recorded driver category and sex
+
+```{r figS2, out.width="100%"}
+
+knitr::include_graphics("../../Figures_Hepatology/FigS2_viral_age_density.png")
+
+```
+
+## Figure S3. Sex-stratified clinical recording sensitivity (c_sex) and partial-identification bounds ($\pi_C$) for subclinical alcohol use disorder (sAUD)
+
+```{r figS3, out.width="100%"}
+knitr::include_graphics("../../Figures_Hepatology/FigS3_sex_bounds.png")
+
+
+
+```
+
+## Figure S4. Temporal drift in index-admission AUD coding prevalence among adults with T2D in France (2011–2019) establishing the model-independent lower bound
+
+
+```{r figS4, out.width="100%"}
+
+knitr::include_graphics("../../Figures_Hepatology/FigS4_temporal_drift.png")
+
+```
+
+## Figure S5. Top 15 extrahepatic predictors and diagnostic earliness features in the subclinical AUD (sAUD) classifier (V4b (primary); 5-fold out-of-fold AUC = 0.7869) and unsupervised clustering of subclinical sAUD HCC cases into smoking-metabolic and non-smoking metabolic-cirrhotic sub-phenotypes, excluding all hepatic variables
+
+```{r figS5, out.width="100%"}
+
+knitr::include_graphics("../../Figures_Hepatology/FigS5_feature_importance.png")
+
+```
+
+## Figure S6. Supra-additive interaction (relative excess risk due to interaction, RERI) between alcohol exposure and concomitant liver disease on incident HCC
+
+```{r figS6, out.width="100%"}
+
+knitr::include_graphics("../../Figures_Hepatology/FigS6_synergy.png")
+
+```
+
+##  Figure S7. Ten-year cumulative incidence of receiving a first official hospital AUD diagnosis among baseline-uncoded patients stratified by extrahepatic sAUD candidacy
+
+```{r figS7, out.width="100%"}
+
+knitr::include_graphics("../../Figures/Fig_F_time_to_aud.png")
+
+```
+
+## Figure S8. Decile calibration plot comparing predicted baseline extrahepatic sAUD propensity score against observed 10-year incident official hospital AUD coding among baseline-uncoded adults with T2D 
+
+```{r figS8,out.width="100%"}
+
+knitr::include_graphics("../../Figures_Hepatology/FigS8_calibration.png")
+
+```

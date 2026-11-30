@@ -1,0 +1,4 @@
+driver3,censor,HCC,decomp,death,N,pct_HCC,pct_decomp,pct_death,pct_censor
+Residual non-AUD,973868,3505,1415,265926,1244714,0.3,0.1,21.4,78.2
+Hidden sAUD candidate,801581,2800,1676,125788,931845,0.3,0.2,13.5,86
+Coded AUD,117665,7239,10258,38805,173967,4.2,5.9,22.3,67.6

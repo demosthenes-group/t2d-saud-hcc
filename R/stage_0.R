@@ -11,7 +11,7 @@ library(hablar)
 
 rm(list = ls())
 t2d <- fread("Doc/t2d_ready_age_date_full.csv")
-t2d <- rationalize(t2d) %>% as.data.table()
+# t2d <- rationalize(t2d) %>% as.data.table() inutile avec duckdb
 
 ## --- Liver risk factors -----------------------------------------------------
 t2d[, chronic_hepatitis_C := !is.na(D_chronic_hepatitis_C_all)]
@@ -174,12 +174,7 @@ t2d[, solid_tumor_localised_without_liver := fifelse(
   TRUE,
   FALSE
 )]
-t2d[, solid_tumor_metastatic := fifelse(
-  !is.na(age_solid_tumor_localised_without_liver_dp_dr) &
-    !is.na(age_solid_tumor_metastatic_all),
-  TRUE,
-  FALSE
-)]
+t2d[, solid_tumor_metastatic := !is.na(age_solid_tumor_metastatic_all)]
 t2d[, hematological_cancer := !is.na(age_leukemia_dp_dr) |
       !is.na(age_lymphoma_dp_dr)]
 t2d[, cancer := solid_tumor_localised_without_liver |
@@ -191,6 +186,41 @@ t2d[, chemotherapy_for_cancer := cancer &
 t2d[, non_liver_related_risk_factors := aids |
       chemotherapy_for_cancer | connective_tissue_disorder |
       myocardial_infarction | chronic_kidney_disease_advanced]
+
+## --- Conditions associated with AUD (file_preparation_duckdb.R) ---------------
+## Each aa_* condition arrives as age_aa_*_all / D_aa_*_all (first coded stay).
+## Per condition we derive:  aa_x       onset on or before the HCC date (Charlson rule;
+##                                      for patients without HCC: any time in follow-up)
+##                           aa_x_base  onset within 365 d of cohort entry (baseline window,
+##                                      independent of follow-up length -> no leakage)
+##                           age_aa_x   age at onset
+## role "signature" = candidate predictor of the detection model;
+## role "direct"    = alcohol-specific code outside the AUD target (audit only).
+aa_out <- character(0)
+aa_dates <- grep("^D_aa_.*_all$", names(t2d), value = TRUE)
+if (length(aa_dates)) {
+  source("R/aud_conditions.R")                # roles come from the locked dictionary
+  aa_all   <- sub("^D_(aa_.*)_all$", "\\1", aa_dates)
+  Hd       <- as.IDate(t2d$D_hepatocellular_carcinoma_all)
+  entry    <- as.IDate(t2d$D_entry)
+  for (p in aa_all) {
+    d <- as.IDate(t2d[[paste0("D_", p, "_all")]])
+    set(t2d, j = p,                  value = !is.na(d) & (is.na(Hd) | d <= Hd))
+    set(t2d, j = paste0(p, "_base"), value = !is.na(d) & d <= entry + 365L)
+    set(t2d, j = paste0("age_", p),  value = t2d[[paste0("age_", p, "_all")]])
+  }
+  sig <- intersect(aa_conds("signature"), aa_all)
+  aa_dir <- intersect(aa_conds("direct"),    aa_all)
+  t2d[, aa_n      := rowSums(.SD), .SDcols = sig]
+  t2d[, aa_n_base := rowSums(.SD), .SDcols = paste0(sig, "_base")]
+  t2d[, aa_direct_any := FALSE]
+  if (length(aa_dir)) t2d[, aa_direct_any := rowSums(.SD) > 0, .SDcols = aa_dir]
+  t2d[, age_aa_first := NA_real_]
+  if (length(sig)) t2d[, age_aa_first := do.call(pmin, c(lapply(paste0("age_", sig), function(z) as.numeric(.SD[[z]])), na.rm = TRUE)),
+                       .SDcols = paste0("age_", sig)]
+  aa_out <- c(aa_all, paste0(aa_all, "_base"), paste0("age_", aa_all),
+              "aa_n", "aa_n_base", "aa_direct_any", "age_aa_first")
+}
 
 ## --- Outcomes ---------------------------------------------------------------
 t2d[, age_outcome := if_else(hepatocellular_carcinoma,
@@ -270,9 +300,10 @@ t2d[, cci_cat := cut(
 )]
 
 ## --- Deprivation merge ------------------------------------------------------
-fdep <- fread(
-  "/Users/Vincent/OneDrive/2023_2022_2021_2020_Covid-19/Sars_mortalite/Doc/code_geo17_FDEP15.csv"
-)
+fdep <- fread("Doc/code_geo17_FDEP15.csv")
+t2d[, codeGeo := as.character(codeGeo)]
+fdep[, code_geo17 := as.character(code_geo17)]
+
 t2d <- merge.data.table(t2d,
                         fdep,
                         by.x = "codeGeo",
@@ -361,7 +392,8 @@ keep <- c(
   "fdep15_Q5_cat",
   "death"
 )
-keep <- intersect(keep, names(t2d))
+keep <- c(intersect(keep, names(t2d)), aa_out)
+
 fwrite(t2d[, ..keep], "Doc/t2d_regression.csv")
 
 ## --- Sanity checks ----------------------------------------------------------
@@ -392,7 +424,7 @@ if (abs(n_hcc - 14591) > 500)
   warning(sprintf("HCC count = %s drifted from the canonical 14,591 -- inspect the HCC-by-cirrhosis confirmation clause.",
                   format(n_hcc, big.mark = ",")))
 ## --- Accumulate key results into the single pipeline JSON -------------------
-source("results_json.R")
+source("R/results_json.R")
 save_results("stage_0", list(
   flow              = jdt(flow),
   n_cohort          = nrow(t2d),

@@ -1,0 +1,4 @@
+model,HR11,RERI,RERI_lo,RERI_hi,AP,AP_lo,AP_hi,S,S_lo,S_hi
+Naive (coded AUD only),43.48,18.56,14.17,22.95,0.427,0.362,0.491,1.78,1.61,1.96
+Corrected LOWER (drift floor),30.19,13.17,4.04,22.3,0.436,0.238,0.634,1.82,1.37,2.42
+Corrected UPPER (de-biased PU),19.96,7.41,0.86,13.96,0.371,0.124,0.618,1.64,1.19,2.26

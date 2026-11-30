@@ -1,0 +1,7 @@
+driver3,first_event,N,pct
+Coded AUD,HCC,7239,41.4
+Residual non-AUD,HCC,3505,71.2
+Coded AUD,decomp,10258,58.6
+Hidden sAUD candidate,HCC,2800,62.6
+Hidden sAUD candidate,decomp,1676,37.4
+Residual non-AUD,decomp,1415,28.8

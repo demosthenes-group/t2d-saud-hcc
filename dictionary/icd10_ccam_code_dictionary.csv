@@ -1,0 +1,154 @@
+variable_key,label,code_type,layer,role,match,source,exclude,n_codes,codes,is_severe_component
+acute_and_subacute_hepatic_failure,Acute And Subacute Hepatic Failure,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,K720 K712,yes
+acute_hepatitis_A_with_hepatic_coma,Acute Hepatitis A With Hepatic Coma,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,B150,no
+acute_hepatitis_A_without_hepatic_coma,Acute Hepatitis A Without Hepatic Coma,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,B159,no
+acute_kidney_injury,Acute Kidney Injury,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,7,N17 JVJF002 JVJF003 JVJF005 JVJF006 JVJF007 JVJB002,yes
+acute_respiratory_failure,Acute Respiratory Failure,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,22,J960 J80 J81 GLLD002 GLLD003 GLLD017 GLLD019 GLLD004 GLLD005 GLLD006 GLLD007 GLLD008 GLLD009 GLLD012 GLLD013 GLLD015 DKMD001 GEPA004 GELD002 GELD004 ECCO2R GLJF010,yes
+aids,AIDS,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,B20 B21 B22 B24,no
+alcohol_rehabilitation,Alcohol Rehabilitation,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,Z502 Z714,no
+alcohol_rehabilitation_z502,Alcohol Rehabilitation (sensitivity: Z50.2 only),ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,Z502,no
+alcohol_use_disorders,Alcohol Use Disorders (decontaminated: sevrage codes Z502/Z714 removed to keep eligibility independent of exposure),ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,25,E244 E511 F101 F102 F103 F104 F105 F106 F107 F108 F109 F1020 F1021 F1022 F1023 G312 G621 G721 I426 K292 K70 K852 K860 O354 Z721,no
+alcoholic_cirrhosis,Alcoholic Cirrhosis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K703,no
+alcoholic_hepatic_failure,Alcoholic Hepatic Failure,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K704,no
+alcoholic_hepatitis,Alcoholic Hepatitis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K701,no
+alcoholic_liver_disease,Alcoholic Liver Disease,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K70,no
+ascitis,Ascitis,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,R18 HPHB003 HPJB001,no
+aspergillosis,Aspergillosis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,B44,no
+autoimmune_hepatitis,Autoimmune Hepatitis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K754,no
+bacteremia,Bacteremia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,A49,no
+bronchopneumonia,Bronchopneumonia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,J18,no
+budd_chiari_syndrome,Budd Chiari Syndrome,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I820,no
+cerebral_infarction,Cerebral Infarction,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I63,no
+cerebrovascular_disease,Cerebrovascular Disease,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,G45 G46 H340 I6,no
+chemotherapy_for_cancer,Chemotherapy For Cancer,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,Z511,no
+chemotherapy_for_connective_tissue_disorder,Chemotherapy For Connective Tissue Disorder,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,Z512,no
+cholangitis,Cholangitis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,5,K830 K831 K835 K8705 R17,no
+chronic_hepatitis_B,Chronic Hepatitis B,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,B181 B162 B169,no
+chronic_hepatitis_C,Chronic Hepatitis C,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,B182,no
+chronic_hepatitis_D,Chronic Hepatitis D,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,B160 B161 B180 B170,no
+chronic_kidney_disease_advanced,Chronic Kidney Disease Advanced,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,39,I120 I131 N00 N01 N03 N05 N183 N184 N185 N19 N250 Z490 Z491 Z492 Z940 Z992 HGPC005 HPGA001 HPJP001 HPKA002 HPKB001 HPKC014 HPLA005 HPLB004 HPLC035 HPPA004 HPPP002 JVRP007 JVRP008 JAEA003 JVJB001 JVRP004 JVJF004 JVJF008 JVQF001 JVQF007 JVQP002 JVQP009 YYYY007,no
+chronic_kidney_disease,Chronic Kidney Disease,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,22,E102 E112 E122 E132 E142 I151 JAHB001 JAHH002 JAHC001 JAHA001 JAHJ006 JAHJ007 N02 N04 N06 N07 N08 N181 N182 N19 N25 N083,no
+chronic_obstructive_pulmonary_disase,Chronic Obstructive Pulmonary Disase,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,21,I278 I279 J40 J41 J42 J43 J44 J45 J46 J47 J60 J61 J62 J63 J64 J65 J66 J67 J684 J701 J703,no
+cirrhosis,Cirrhosis,ICD-10 diagnosis,base,base,prefix,T2D design kept (Burden_OH canonical differs: K70.3/K70.4 added); Stage 0 treats alcoholic cirrhosis separately,,10,I859 I864 I982 I9829 K717 K743 K744 K745 K746 K766,no
+congestive_heart_failure,Congestive Heart Failure,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,14,I099 I110 I130 I132 I255 I420 I425 I426 I427 I428 I429 I43 I50 P290,no
+connective_tissue_disorder,Connective Tissue Disorder,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,9,M05 M06 M315 M32 M33 M34 M351 M353 M360,no
+cryptococcosis,Cryptococcosis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,B450 B451 B453 B457,no
+decompensated_cirrhosis,Decompensated Cirrhosis,ICD-10 + CCAM,base,base,prefix,T2D design kept (Burden_OH canonical differs: K70.3/K70.4 added); Stage 0 treats alcoholic cirrhosis separately,,29,R17 K711 K72 K767 I280 I850 I983 I9820 R18 J948 K65 EHBD001 EHNE002 HESE001 HESE002 HPHB003 HPJB001 EHCA003 EHCA006 EHCA009 EHCA007 EHCA004 EHCA002 EHCA005 EHCA010 EHCA001 HEPA005 HEPA004 HEPA007,yes
+dementia,Dementia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,7,F00 F01 F02 F03 F051 G30 G311,no
+diabetes_mellitus_complicated,Diabetes Mellitus Complicated,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,29,E102 E103 E104 E105 E107 E112 E113 E114 E115 E117 E122 E123 E124 E125 E127 E132 E133 E134 E135 E137 E142 E143 E144 E145 E147 H360 N083 H280 G632,no
+diabetes_mellitus_uncomplicated,Diabetes Mellitus Uncomplicated,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,25,E100 E101 E106 E108 E109 E110 E111 E116 E118 E119 E120 E121 E126 E128 E129 E130 E131 E136 E138 E139 E140 E141 E146 E148 E149,no
+diabetes_mellitus,Diabetes Mellitus,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E1,no
+disseminated_intravascular_coagulation,Disseminated Intravascular Coagulation,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,D65 D684,yes
+extracorporeal_CO2_removal,Extracorporeal CO2 Removal,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,ECCO2R GLJF010,no
+embolism_and_thrombosis_of_renal_vein,Embolism And Thrombosis Of Renal Vein,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I828,no
+embolism_and_thrombosis_of_unspecified_vein,Embolism And Thrombosis Of Unspecified Vein,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I829,no
+embolism_and_thrombosis_of_vena_cava,Embolism And Thrombosis Of Vena Cava,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I822,no
+gastro_esophageal_varices_bleeding,Gastro Esophageal Varices Bleeding,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,7,I850 I983 I9820 EHBD001 EHNE002 HESE001 HESE002,no
+gastro_esophageal_varices_not_bleeding,Gastro Esophageal Varices Not Bleeding,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,I859 I864 I982 I9829,no
+hemiplegia,Hemiplegia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,12,G041 G114 G801 G802 G81 G82 G830 G831 G832 G833 G834 G839,no
+hepatic_encephalopathy,Hepatic Encephalopathy,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,K720 G943 R402,yes
+hepatocellular_carcinoma_treatment,Hepatocellular Carcinoma Treatment,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,20,YYYY170 EDLF017 EDLF016 HLNM001 EDQH006 EDLF014 YYYY210 HLHJ005 EDQH007 HLHJ006 EDLF015 EDQH008 HLNK001 EDSF006 EDLL001 ZZQA002 EHSF001 HLQX004 EDLL002 HLFA020,no
+hepatocellular_carcinoma,Hepatocellular Carcinoma,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,C220,no
+hepatopulmonary_syndrome,Hepatopulmonary Syndrome,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I280,no
+hepatorenal_syndrome,Hepatorenal Syndrome,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K767,yes
+hiv_infection,HIV Infection,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,6,Z21 B20 B21 B22 B23 B24,no
+hydrothorax,Hydrothorax,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,J948,no
+hypercholesterolemia_pure,Hypercholesterolemia Pure,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E870,no
+hyperlipemia_mixed,Hyperlipemia Mixed,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E782,no
+hyperlipemia,Hyperlipemia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,5,E780 E781 E782 E784 E785,no
+hypertension,Hypertension,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,5,I10 I11 I12 I13 R030,no
+hypertensive_heart_failure_with_or_without_renal_failure,Hypertensive Heart Failure With Or Without Renal Failure,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,I10 I130 I132,no
+hypertriglyceridemia,Hypertriglyceridemia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E871,no
+intrahepatic_bile_duct_carcinoma,Intrahepatic Bile Duct Carcinoma,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,C221,no
+invasive_candidiasis,Invasive Candidiasis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,B371 B375 B376 B377,no
+jaundice,Jaundice,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,R17,no
+leukemia,Leukemia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,6,C91 C92 C93 C94 C95 C96,no
+liver_biopsy,Liver Biopsy,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,8,HLHB001 HLHJ003 HLHJ006 HLHH006 HLHJ005 HLHH007 HLHH001 HLHH005,no
+liver_disease_mild,Liver Disease Mild,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,11,K713 K714 K715 K73 K740 K741 K742 K743 K760 K764 K765,no
+metabolic_dysfunction_liver_disease,Metabolic Dysfunction-Associated Steatotic Liver Disease (NAFLD/MASLD/NASH),ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,K760 K758,no
+liver_disease_moderate_to_severe,Liver Disease Moderate To Severe,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,37,K703 I850 I859 I864 I982 J948 K704 K711 K717 K721 K729 K744 K745 K746 K65 K66 K767 R17 R18 EHBD001 EHNE002 HESE001 HESE002 HPHB003 HPJB001 EHCA003 EHCA006 EHCA009 EHCA007 EHCA004 EHCA002 EHCA005 EHCA010 EHCA001 HEPA005 HEPA004 HEPA007,no
+liver_transplantation,Liver Transplantation,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,HLEA001 HGEA002 HLEA002 HGEA004,yes
+lymphoma,Lymphoma,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,8,C81 C82 C83 C84 C85 C86 C88 C90,no
+mechanical_ventilation,Mechanical Ventilation,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,13,GLLD004 GLLD005 GLLD006 GLLD007 GLLD008 GLLD009 GLLD012 GLLD013 GLLD015 DKMD001 GEPA004 GELD002 GELD004,yes
+myocardial_infarction,Myocardial Infarction,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,I21 I22 I252,no
+obesity,Obesity,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E66,no
+other_cause_of_chronic_liver_disease,Other Cause Of Chronic Liver Disease,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,11,E830 E831 FEJF003 E848 I820 K830 K743 K754 Q442 Q443 Q446,no
+other_diabetes_mellitus,Other Diabetes Mellitus,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,E12 E13 E14,no
+other_primary_liver_cancer,Other Primary Liver Cancer,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,5,C222 C223 C224 C227 C229,no
+oxygen_therapy,Oxygen Therapy,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,GLLD002 GLLD003 GLLD017 GLLD019,no
+palliative_care,Palliative Care,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,Z515,no
+paraplegia_hemiplegia,Paraplegia Hemiplegia,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,12,G041 G114 G801 G802 G81 G82 G830 G831 G832 G833 G834 G839,no
+peptic_ulcer_disease,Peptic Ulcer Disease,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,K25 K26 K27 K28,no
+peritonitis,Peritonitis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K65,no
+peripheral_vascular_disease,Peripheral Vascular Disease,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,14,I70 I71 I731 I738 I739 I771 I790 I792 K551 K558 K559 R02 Z958 Z959,no
+phlebitis_and_thrombophlebitis,Phlebitis And Thrombophlebitis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I80,no
+pneumocystosis,Pneumocystosis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,B59,no
+pneumonia_bacterial,Pneumonia Bacterial,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,8,J13 J14 J15 J16 J170 J178 J18 J85,no
+pneumonia_due_to_streptococcus_pneumoniae,Pneumonia Due To Streptococcus Pneumoniae,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,J13,no
+pneumonia_due_to_haemophilus_influenzae,Pneumonia Due To Haemophilus Influenzae,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,J14,no
+pneumonia_bacterial_not_elsewhere_classified,Pneumonia Bacterial Not Elsewhere Classified,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,J15,no
+pneumonia_due_to_other_infectious_organisms_not_elsewhere_classified,Pneumonia Due To Other Infectious Organisms Not Elsewhere Classified,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,J16,no
+pneumonia_in_diseases_classified_elsewhere,Pneumonia In Diseases Classified Elsewhere,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,J170 J178,no
+portal_hypertension,Portal Hypertension,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,K766,no
+portal_vein_thrombosis,Portal Vein Thrombosis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I81,no
+renal_replacement_therapy,Renal Replacement Therapy,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,6,JVJF002 JVJF003 JVJF005 JVJF006 JVJF007 JVJB002,yes
+renal_transplantation,Renal Transplantation,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,T861 Z940 JAEA003,no
+shock,Shock,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,5,I46 R57 A483 EQLF001 EQLF003,yes
+systemic_inflammatory_response_syndrome_of_infectious_origin,Systemic Inflammatory Response Syndrome Of Infectious Origin,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,5,A40 A41 A49 R572 R650,yes
+smoking,Smoking,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,F17 Z716 Z720 T652,no
+solid_tumor_localised_without_liver,Solid Tumor Localised Without Liver,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,25,C0 C1 C20 C21 C23 C25 C26 C3 C40 C41 C43 C45 C46 C47 C48 C49 C5 C6 C70 C71 C72 C73 C74 C75 C76,no
+solid_tumor_localised,Solid Tumor Localised,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,27,C0 C1 C20 C21 C22 C23 C24 C25 C26 C3 C40 C41 C43 C45 C46 C47 C48 C49 C5 C6 C70 C71 C72 C73 C74 C75 C76,no
+solid_tumor_metastatic,Solid Tumor Metastatic,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,C77 C78 C79 C80,no
+splanchnic_thrombophlebitis,Splanchnic Thrombophlebitis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,I81 I82,no
+surgical_shunt,Surgical Shunt,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,12,EHCA003 EHCA006 EHCA009 EHCA007 EHCA004 EHCA002 EHCA005 EHCA010 EHCA001 HEPA005 HEPA004 HEPA007,no
+syphilis,Syphilis,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,3,A51 A52 A53,no
+thrombophlebitis_migrans,Thrombophlebitis Migrans,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,I821,no
+transfusion,Transfusion,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,FELF003 FELF004,no
+transjugular_intrahepatic_posto_systemic_shunt,Transjugular Intrahepatic Posto Systemic Shunt,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,4,EHCF002 EHAF004 EHPF001 EHNF001,no
+transjugular_liver_biopsy,Transjugular Liver Biopsy,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,HLHH001 HLHH005,no
+transplant_recipient_without_liver,Transplant Recipient Without Liver,ICD-10 + CCAM,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,19,Z940 Z941 Z942 Z943 Z9481 Z9482 T861 T862 T863 T8680 T8681 T8682 Z94801 Z94802 Z94803 Z94804 Z94809 T860 JAEA003,no
+type_1_diabetes_mellitus,Type 1 Diabetes Mellitus,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E10,no
+type_2_diabetes_mellitus,Type 2 Diabetes Mellitus,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,1,E11,no
+urinary_tract_infection,Urinary Tract Infection,ICD-10 diagnosis,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,N10 N390,no
+vasopressor,Vasopressor,CCAM procedure,base,base,prefix,"Burden_OH canonical dictionary (md5-locked there); ICD-10 prefix, CCAM exact",,2,EQLF001 EQLF003,yes
+aa_acute_pancreatitis,"Acute pancreatitis (K85x, minus K85.2 = AUD target)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",K852,1,K85,
+aa_chronic_pancreatitis,"Chronic pancreatitis (K86x, minus K86.0 = AUD target)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",K860,1,K86,
+aa_pancreatic_cancer,Pancreas cancer,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,1,C25,
+aa_head_neck_cancer,"Head and neck cancer (oral cavity, oropharynx, hypopharynx)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,14,C00 C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C12 C13 C14,
+aa_larynx_cancer,Larynx cancer,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,1,C32,
+aa_oesophageal_cancer,Oesophageal cancer,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,1,C15,
+aa_colorectal_cancer,"Colorectal cancer (colon, rectum, anus)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,4,C18 C19 C20 C21,
+aa_breast_cancer,Breast cancer,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,1,C50,
+aa_ischaemic_heart_disease,Ischaemic heart disease,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,6,I20 I21 I22 I23 I24 I25,
+aa_congestive_heart_failure,"Congestive heart failure (S1 list, minus I42.6 = AUD target)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,13,I099 I110 I130 I132 I255 I420 I425 I427 I428 I429 I43 I50 P290,
+aa_atrial_fibrillation,Atrial fibrillation,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,1,I48,
+aa_ischaemic_stroke,Ischaemic stroke,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,13,I63 I65 I66 I670 I671 I672 I673 I675 I676 I677 I678 I679 I693,
+aa_haemorrhagic_stroke,Haemorrhagic and other non-ischaemic stroke,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,7,I60 I61 I62 I674 I690 I691 I692,
+aa_dementia,"Dementia (F00-F03, F05.1, G30, G31x minus G31.2 = AUD target)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",G312,7,F00 F01 F02 F03 F051 G30 G31,
+aa_pneumococcal_pneumonia,Pneumococcal pneumonia,ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,1,J13,
+aa_tuberculosis,"Tuberculosis (A1x, B90x, P37.0)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,3,A1 B90 P370,
+aa_injury_nonintentional,"Non-intentional injury (V, W, X0-X5, Y85, Y86)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,10,V W X0 X1 X2 X3 X4 X5 Y85 Y86,
+aa_injury_selfharm,"Self-harm (X6, X7, X80-X84, Y87.0)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,8,X6 X7 X80 X81 X82 X83 X84 Y870,
+aa_injury_intentional_other,"Other intentional injury (X85-X89, X9, Y0-Y3, Y87.1, Y87.2, Y89)",ICD-10 diagnosis,core,signature,prefix,"Schwarzinger 2018 BMC Public Health, Additional file 1, Table S1",,13,X85 X86 X87 X88 X89 X9 Y0 Y1 Y2 Y3 Y871 Y872 Y89,
+aa_head_injury,Intracranial injury,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,1,S06,
+aa_pneumonia_any,"Pneumonia, any (J12-J18)",ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,7,J12 J13 J14 J15 J16 J17 J18,
+aa_wernicke,Wernicke encephalopathy,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,1,E512,
+aa_epilepsy,Epilepsy,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,2,G40 G41,
+aa_polyneuropathy_other,Polyneuropathy other than alcoholic (G62.1 = AUD target),ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,4,G620 G622 G628 G629,
+aa_other_substance_use,"Other substance use (F11-F16, F18, F19)",ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,8,F11 F12 F13 F14 F15 F16 F18 F19,
+aa_psychosis,Psychotic disorders (F20-F29),ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,8,F20 F21 F22 F23 F24 F25 F28 F29,
+aa_bipolar,Bipolar disorder,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,2,F30 F31,
+aa_depression,Depression,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,3,F32 F33 F341,
+aa_anxiety,Anxiety disorders,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,2,F40 F41,
+aa_personality_disorder,Personality disorders,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,2,F60 F61,
+aa_gastritis_other,Gastritis other than alcoholic (K29.2 = AUD target),ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,9,K290 K291 K293 K294 K295 K296 K297 K298 K299,
+aa_mallory_weiss,Mallory-Weiss syndrome,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,1,K226,
+aa_upper_gi_bleed,Upper GI bleeding (K92.0-K92.2),ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,3,K920 K921 K922,
+aa_malnutrition,Malnutrition,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,8,E40 E41 E42 E43 E44 E45 E46 E64,
+aa_gout,Gout,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,1,M10,
+aa_psoriasis,Psoriasis,ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,1,L40,
+aa_psychosocial,"Psychosocial circumstances (Z55, Z56, Z59, Z60, Z63, Z65)",ICD-10 diagnosis,extended,signature,prefix,"added (VM), not in Table S1",,6,Z55 Z56 Z59 Z60 Z63 Z65,
+aa_direct_acute_intoxication,Acute alcohol intoxication F10.0,ICD-10 diagnosis,audit,direct,prefix,alcohol-specific code not in the AUD definition of Table S1,,1,F100,
+aa_direct_alcohol_involvement,Evidence of alcohol involvement Y90-Y91,ICD-10 diagnosis,audit,direct,prefix,alcohol-specific code not in the AUD definition of Table S1,,2,Y90 Y91,
+aa_direct_ethanol_toxic,Toxic effect of ethanol T51.0,ICD-10 diagnosis,audit,direct,prefix,alcohol-specific code not in the AUD definition of Table S1,,1,T510,
+aa_direct_blood_alcohol,Elevated blood alcohol R78.0,ICD-10 diagnosis,audit,direct,prefix,alcohol-specific code not in the AUD definition of Table S1,,1,R780,

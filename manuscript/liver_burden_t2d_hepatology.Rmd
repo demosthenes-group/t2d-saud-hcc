@@ -1,0 +1,451 @@
+---
+title: "Subclinical alcohol use, multi-aetiological overlap, and divergent liver trajectories in type 2 diabetes: a nationwide cohort study of 2.35 million adults"
+bibliography: references.bib
+csl: hepatology.csl
+link-citations: true
+output:
+  word_document:
+    toc: false
+    number_sections: false
+    fig_width: 7
+    fig_height: 4.5
+    df_print: kable
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    number_sections: false
+    theme: flatly
+    df_print: paged
+    code_folding: hide
+    self_contained: true
+  pdf_document:
+    toc: true
+    toc_depth: 2
+    number_sections: false
+    latex_engine: xelatex
+    keep_tex: false
+fontsize: 11pt
+geometry: "margin=2.2cm"
+linestretch: 1.35
+colorlinks: true
+linkcolor: NavyBlue
+urlcolor: NavyBlue
+citecolor: NavyBlue
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE)
+library(jsonlite)
+library(dplyr)
+library(knitr)
+
+# Auto-detection du fichier results.json depuis Rapports/Hepatology
+candidates <- c(
+  "../../Outputs/results.json",
+  "../Outputs/results.json",
+  "Outputs/results.json",
+  "results.json"
+)
+existing <- path.expand(candidates)[file.exists(path.expand(candidates))]
+if (length(existing) == 0) {
+  stop("Fichier results.json introuvable. Run run_all.R first to generate Outputs/results.json.")
+}
+json_path <- normalizePath(existing[1], mustWork = TRUE)
+res <- fromJSON(json_path, simplifyDataFrame = TRUE)
+
+fmt_n <- function(x) format(round(as.numeric(x)), big.mark = ",", scientific = FALSE, trim = TRUE)
+fmt_p <- function(x, d = 1) sprintf(paste0("%.", d, "f"), as.numeric(x))
+
+s0 <- res$stage_0
+sa <- res$stage_a
+sb <- res$stage_b$viral_sensitivity
+sc_pu <- res$stage_c$pu
+sc_hb <- res$stage_c$hidden_band
+drift_floor <- res$stage_c$drift_lower * 100
+
+sd <- res$stage_d
+se <- res$stage_e
+sf <- res$stage_f
+sg <- res$stage_g
+sh <- res$stage_h
+
+n_input <- fmt_n(s0$flow$n[1])
+n_after_washout <- fmt_n(sa$restriction$n_before)
+n_cohort <- fmt_n(sa$n_analytic)
+n_hcc <- fmt_n(sa$n_hcc)
+pct_hcc <- fmt_p(s0$pct_hcc, 2)
+
+# Death count from Table 1
+death_row <- sa$table1[grepl("death", sa$table1[[1]], ignore.case = TRUE), 2]
+n_deaths <- trimws(sub("\\(.*", "", death_row[1]))
+
+# Incidence Stage A
+inc_all <- sa$incidence$Overall[sa$incidence$driver == "Overall"]
+inc_m <- sa$incidence$Male[sa$incidence$driver == "Overall"]
+inc_f <- sa$incidence$Female[sa$incidence$driver == "Overall"]
+inc_aud <- sa$incidence$Overall[sa$incidence$driver == "Coded AUD"]
+inc_liv <- sa$incidence$Overall[sa$incidence$driver == "Liver disease"]
+inc_met <- sa$incidence$Overall[sa$incidence$driver == "Metabolic syndrome"]
+inc_non <- sa$incidence$Overall[sa$incidence$driver == "No identified driver"]
+
+# Case mix & Overlap Stage H
+n_aud_hcc <- fmt_n(sa$case_mix$n[sa$case_mix$driver == "Alcohol (coded)"])
+pct_aud_hcc <- fmt_p(sa$case_mix$pct[sa$case_mix$driver == "Alcohol (coded)"], 1)
+n_nonaud_hcc <- fmt_n(sa$n_hcc - sa$case_mix$n[sa$case_mix$driver == "Alcohol (coded)"])
+
+n_k2 <- sh$concurrent_drivers$n[sh$concurrent_drivers$k == 2]
+n_k3 <- sh$concurrent_drivers$n[sh$concurrent_drivers$k == 3]
+n_multi <- fmt_n(n_k2 + n_k3)
+pct_multi <- fmt_p(sh$concurrent_drivers$pct[sh$concurrent_drivers$k == 2] +
+                   sh$concurrent_drivers$pct[sh$concurrent_drivers$k == 3], 1)
+pct_k2 <- fmt_p(sh$concurrent_drivers$pct[sh$concurrent_drivers$k == 2], 1)
+pct_k3 <- fmt_p(sh$concurrent_drivers$pct[sh$concurrent_drivers$k == 3], 1)
+
+n_metald <- fmt_n(sh$overlap_combinations$N[sh$overlap_combinations$combo == "Alcohol + Metabolic"])
+pct_metald <- fmt_p(sh$overlap_combinations$pct[sh$overlap_combinations$combo == "Alcohol + Metabolic"], 1)
+n_alc_only <- fmt_n(sh$overlap_combinations$N[sh$overlap_combinations$combo == "Alcohol"])
+pct_alc_only <- fmt_p(sh$overlap_combinations$pct[sh$overlap_combinations$combo == "Alcohol"], 1)
+n_met_only <- fmt_n(sh$overlap_combinations$N[sh$overlap_combinations$combo == "Metabolic"])
+pct_met_only <- fmt_p(sh$overlap_combinations$pct[sh$overlap_combinations$combo == "Metabolic"], 1)
+n_none_rec <- fmt_n(sh$overlap_combinations$N[sh$overlap_combinations$combo == "None recorded"])
+pct_none_rec <- fmt_p(sh$overlap_combinations$pct[sh$overlap_combinations$combo == "None recorded"], 1)
+
+# Sexe & PU Stage C
+c_m <- fmt_p(sc_pu$c_sex[sc_pu$sex == "Male"] * 100, 1)
+c_m_ci <- paste0(fmt_p(sc_pu$c_lo[sc_pu$sex == "Male"] * 100, 1), "-",
+                 fmt_p(sc_pu$c_hi[sc_pu$sex == "Male"] * 100, 1), "%")
+c_f <- fmt_p(sc_pu$c_sex[sc_pu$sex == "Female"] * 100, 1)
+c_f_ci <- paste0(fmt_p(sc_pu$c_lo[sc_pu$sex == "Female"] * 100, 1), "-",
+                 fmt_p(sc_pu$c_hi[sc_pu$sex == "Female"] * 100, 1), "%")
+
+pi_m <- fmt_p(sc_pu$pi_C[sc_pu$sex == "Male"] * 100, 1)
+pi_m_ci <- paste0(fmt_p(sc_pu$pi_C_lo[sc_pu$sex == "Male"] * 100, 1), "-",
+                  fmt_p(sc_pu$pi_C_hi[sc_pu$sex == "Male"] * 100, 1), "%")
+pi_f <- fmt_p(sc_pu$pi_C[sc_pu$sex == "Female"] * 100, 1)
+pi_f_ci <- paste0(fmt_p(sc_pu$pi_C_lo[sc_pu$sex == "Female"] * 100, 1), "-",
+                  fmt_p(sc_pu$pi_C_hi[sc_pu$sex == "Female"] * 100, 1), "%")
+
+# Stage D: V4b_early_all
+auc_oof <- fmt_p(sd$auc_oof, 4)
+prof_aud <- sd$phenotype_profile[sd$phenotype_profile$grp == "Coded AUD", ]
+prof_hid <- sd$phenotype_profile[sd$phenotype_profile$grp == "Hidden sAUD", ]
+prof_res <- sd$phenotype_profile[sd$phenotype_profile$grp == "Residual non-AUD", ]
+
+n_hid_hcc <- fmt_n(prof_hid$n)
+n_hid_coh <- fmt_n(sd$cohort_driver3$N[sd$cohort_driver3$driver3 == "Hidden sAUD candidate"])
+
+hr_hid_unadj <- sd$HR_phenotype[1, ]
+hr_hid_adj <- sd$HR_phenotype[3, ]
+
+# Stage E: Case mix & PAF
+n_hid_alloc <- fmt_n(se$case_mix$n[se$case_mix$category == "Alcohol, hidden"])
+pct_hid_alloc <- fmt_p(se$case_mix$pct[se$case_mix$category == "Alcohol, hidden"], 1)
+pct_tot_alc_model <- fmt_p(as.numeric(pct_aud_hcc) + as.numeric(pct_hid_alloc), 1)
+pct_floor_add <- fmt_p((sa$n_hcc - sa$case_mix$n[sa$case_mix$driver == "Alcohol (coded)"]) *
+                       res$stage_c$drift_lower / sa$n_hcc * 100, 1)
+pct_tot_alc_floor <- fmt_p(as.numeric(pct_aud_hcc) + as.numeric(pct_floor_add), 1)
+
+paf_hcc_naive <- fmt_p(se$af_table$est[se$af_table$model == "Naive (coded AUD only)" & se$af_table$estimand == "alcohol"] * 100, 1)
+paf_hcc_low <- fmt_p(se$af_table$est[se$af_table$model == "Corrected LOWER (drift floor)" & se$af_table$estimand == "alcohol"] * 100, 1)
+paf_hcc_low_sd <- fmt_p(as.numeric(se$af_table$mc_sd[se$af_table$model == "Corrected LOWER (drift floor)" & se$af_table$estimand == "alcohol"]) * 100, 1)
+paf_hcc_up <- fmt_p(se$af_table$est[se$af_table$model == "Corrected UPPER (de-biased PU)" & se$af_table$estimand == "alcohol"] * 100, 1)
+paf_hcc_up_sd <- fmt_p(as.numeric(se$af_table$mc_sd[se$af_table$model == "Corrected UPPER (de-biased PU)" & se$af_table$estimand == "alcohol"]) * 100, 1)
+
+# Stage G: Trajectories & Routing OR
+or_coded_vs_hid <- sg$routing_OR$OR[1]
+or_hid_vs_coded <- fmt_p(1 / or_coded_vs_hid, 2)
+or_hid_lo <- fmt_p(1 / sg$routing_OR$hi95[1], 2)
+or_hid_hi <- fmt_p(1 / sg$routing_OR$lo95[1], 2)
+
+disp_hid <- sg$disposition_by_driver[sg$disposition_by_driver$driver3 == "Hidden sAUD candidate", ]
+inc_g_aud <- sg$incidence_by_driver[sg$incidence_by_driver$driver == "Alcohol (coded)", ]
+
+paf_dec_low <- fmt_p(sg$AF_decomp$est[sg$AF_decomp$model == "Corrected LOWER (drift floor)" & sg$AF_decomp$estimand == "alcohol"] * 100, 1)
+paf_dec_up <- fmt_p(sg$AF_decomp$est[sg$AF_decomp$model == "Corrected UPPER (de-biased PU)" & sg$AF_decomp$estimand == "alcohol"] * 100, 1)
+
+# Stage F: Prospective & TV Cox
+tv_aud <- sf$HR_timevarying[sf$HR_timevarying$term == "aud_tvTRUE", ]
+tv_saud <- sf$HR_timevarying[sf$HR_timevarying$term == "sAUD_candidateTRUE", ]
+tv_cirr <- sf$HR_timevarying[sf$HR_timevarying$term == "cirr_anyTRUE", ]
+```
+
+
+Mélissa Larbi, PhD^1^, Lucia Parlati, MD, PhD^2,3,4^, Stylianos Tzedakis, MD, PhD^2,5^, Simplice Donfack, PhD^1,6^, Joël Chavas, PhD^7^, Samir Bouam, MD, PhD^8^, Emmanuel Tsochatzis, MD, PhD^9,10,11^, Jürgen Rehm, PhD^12,13,14,15,16,17^, Edouard Audit, PhD^1^, Vincent Mallet, MD, PhD^2,3,18\*^
+
+^1^ Université Paris-Saclay, UVSQ, CNRS, CEA, Maison de la Simulation, 91191 Gif-sur-Yvette, France; ^2^ Université Paris Cité, F-75006, Paris, France; ^3^ AP-HP.Centre Université Paris Centre, Groupe Hospitalier Cochin Port Royal, DMU Cancérologie et spécialités médico-chirurgicales, Service d’Hépatologie, Paris, France; ^4^ Institut Cochin, Université Paris Cité, CNRS, INSERM, F-75014 Paris, France; ^5^ Service de Chirurgie digestive, Hôpital Cochin, Paris, France; ^6^ IDRIS, CNRS, Université Paris-Saclay, Orsay, France; ^7^ Université Paris-Saclay, CEA, Neurospin, 91191 Gif-sur-Yvette, France; ^8^ Unité d’Information Médicale, Hôpital Cochin, Paris, France; ^9^ UCL Institute for Liver and Digestive Health, Royal Free Hospital and UCL, London, UK; ^10^ Department of Methodology and Innovation in Prevention, Bordeaux University Hospital, Bordeaux, France; ^11^ University of Bordeaux, Inserm UMR 1219, Bordeaux, France; ^12^ Institute for Mental Health Policy Research, CAMH, Toronto, Canada; ^13^ Campbell Family Mental Health Research Institute, CAMH, Toronto, Canada; ^14^ Department of Psychiatry, University of Toronto, Toronto, Canada; ^15^ Dalla Lana School of Public Health, University of Toronto, Toronto, Canada; ^16^ Institute of Medical Science, University of Toronto, Toronto, Canada; ^17^ Program on Substance Abuse & WHO CC, Public Health Agency of Catalonia, Barcelona, Spain; ^18^ The Demosthenes Research Group, Paris, France.
+
+^\*^**Address for Correspondence:** Prof. Vincent Mallet, MD, PhD, Service d’Hépatologie, Hôpital Cochin, 27 rue du Faubourg Saint-Jacques, 75014 Paris, France. Email: vincent.mallet@aphp.fr.
+
+**Running title:** Subclinical alcohol and liver cancer trajectories in T2D
+
+**Author contributions (CRediT):** Conceptualisation: VM, EA; Data curation: VM, SB; Formal analysis: ML, SD, JC, EA, VM; Funding acquisition: EA, VM; Investigation: ML, SD, JC, EA, VM; Methodology: ML, SD, JC, EA, VM; Project administration: EA, VM; Resources: EA, VM; Software: EA, JC, VM; Supervision: EA, VM; Validation: All authors; Visualisation: ML, SD, EA, VM; Writing – original draft: ML, VM; Writing – review & editing: all authors. All authors approved the final version of the manuscript.
+
+**Financial support and sponsorship:** VM reports payment of article processing charges for this manuscript by the DGOS, through the DAtAE programme operated by the Health Data Hub, paid to his institution. All other authors have no competing interest to declare. This work was supported in part by the CEA AIDAS project. The funders had no role in study design, data collection, data analysis, data interpretation, or writing of the report.
+
+**Conflicts of interest:** ET, LP, and VM report consulting or lecture fees from pharmaceutical companies outside the submitted work. All other authors declare no conflicts of interest.
+
+**Keywords:** Carcinoma, Hepatocellular; Diabetes Mellitus, Type 2; Alcohol-Related Disorders; Fatty Liver; Competing Risks; Machine Learning.
+
+**List of Abbreviations:** aHR, adjusted hazard ratio; AUD, alcohol use disorder; AUC, area under the receiver operating characteristic curve; CI, confidence interval; CNIL, *Commission Nationale de l’Informatique et des Libertés*; FDep, French ecological deprivation index; HCC, hepatocellular carcinoma; HR, hazard ratio; ICD-10, International Classification of Diseases, 10th Revision; INDS, *Institut National des Données de Santé*; IQR, interquartile range; MASH, metabolic dysfunction-associated steatohepatitis; MASLD, metabolic dysfunction-associated steatotic liver disease; MetALD, metabolic dysfunction and alcohol-associated liver disease; OOF, out-of-fold; OR, odds ratio; PAF, population attributable fraction; PEth, phosphatidylethanol; PMSI, *Programme de Médicalisation des Systèmes d’Information*; PU, positive-unlabelled; RERI, relative excess risk due to interaction; sAUD, subclinical alcohol use disorder; SCAR, selected-completely-at-random; SD, standard deviation; SLD, steatotic liver disease; SMD, standardised mean difference; T2D, type 2 diabetes.
+
+Word count: 248 (Abstract); 4,840 (Main text and references)
+
+\newpage
+
+# Abstract
+
+**Background & Aims:** Adults with type 2 diabetes (T2D) satisfy cardiometabolic criteria for steatotic liver disease by design, so unrecorded alcohol use is silently absorbed into presumed metabolic dysfunction-associated steatotic liver disease (MASLD). We quantified multi-aetiological overlap, subclinical alcohol use disorder (sAUD)—defined as an extrahepatic alcohol-related clinical profile without diagnostic coding—and divergent trajectories toward hepatocellular carcinoma (HCC) versus hepatic decompensation.
+
+**Approach & Results:** Nationwide cohort of `r n_cohort` adults with exclusive T2D coding in the French National Hospital Discharge Database (2011–2020), followed on the age timescale under competing risks after a 3-year washout (`r n_hcc` incident HCCs). An extrahepatic gradient-boosted classifier (out-of-fold area under the curve `r auc_oof`) trained exclusively on non-hepatic comorbidities and diagnostic earliness estimated latent sAUD propensity, bounded between a temporal coding-drift floor (`r fmt_p(drift_floor, 1)`%) and positive-unlabelled de-biasing. Overall, `r pct_multi`% of HCCs harboured $\ge 2$ concurrent recorded drivers, led by alcohol plus metabolic syndrome (`r pct_metald`%). Incorporating sAUD raised alcohol-associated HCC from `r pct_aud_hcc`% to `r pct_tot_alc_floor`–`r pct_tot_alc_model`%, reclassifying `r pct_hid_alloc`% of cases from presumed MASLD or cryptogenic categories. Patients with sAUD developed HCC a decade earlier than residual non-AUD cases (median `r prof_hid$age` vs `r prof_res$age` years) and presented preferentially with HCC over decompensation compared with coded AUD (routing odds ratio `r or_hid_vs_coded`, 95% confidence interval `r or_hid_lo`–`r or_hid_hi`). Alcohol recording sensitivity in HCC was lower in women than men (`r c_f`% vs `r c_m`%). Baseline sAUD candidacy predicted future official AUD coding ($p<0.0001$) and independently predicted HCC in time-updated Cox models (adjusted hazard ratio `r fmt_p(tv_saud$HR, 2)`).
+
+**Conclusions:** In T2D, a subclinical AUD-related profile identifies an early-onset, HCC-predominant MetALD trajectory that bypasses decompensation-triggered recognition and is heavily under-recorded in women, warranting routine alcohol screening and biomarker verification in diabetes care.
+
+
+
+\newpage
+
+# Introduction
+
+The 2023 multisociety nomenclature reorganised fatty liver disease into the steatotic liver disease (SLD) spectrum and established metabolic dysfunction and alcohol-associated liver disease (MetALD) to recognise concurrent cardiometabolic risk and alcohol intake as interacting cofactors rather than mutually exclusive diagnoses [@rinella2023nomenclature; @tilg2026masld]. Type 2 diabetes (T2D) is the strongest metabolic determinant of advanced liver disease across this spectrum, conferring a two- to four-fold higher risk of hepatocellular carcinoma (HCC) [@cusi2025ada]. Because hepatic steatosis is present in the majority of adults with T2D [@younossi2019;@younossi2023], the T2D population satisfies the cardiometabolic criterion for SLD by construction. In clinical practice and administrative datasets alike, the critical diagnostic question is therefore not whether metabolic dysfunction is present, but how much of the apparent MASLD or cryptogenic HCC burden is actually co-driven by unrecorded alcohol exposure.
+
+Epidemiological and mechanistic studies have overturned the concept of safe moderate drinking in metabolic liver disease: alcohol and insulin resistance interact supra-additively to accelerate steatohepatitis, fibrogenesis, and hepatocarcinogenesis through converging oxidative, lipotoxic, inflammatory, and gut–liver axis pathways [@cusi2025ada; @celsa2025metald; @lei2025mechanisms; @martiaguado2024]. MetALD carries substantially higher risks of liver-related events and HCC than MASLD alone [@celsa2025metald; @park2024metald], with the steepest risk amplification observed in diabetes [@cho2023korea; @zhou2026synergy], prompting current American Diabetes Association guidance to recommend complete alcohol abstinence in patients with diabetes and chronic liver disease [@cusi2025ada].
+
+Yet alcohol exposure is systematically under-ascertained in clinical care. Objective biomarkers such as hair ethyl glucuronide and blood phosphatidylethanol (PEth) reveal unrecorded alcohol consumption in a substantial proportion of patients classified clinically as having pure metabolic liver disease [@staufer2022etg; @vaz2025peth]. In a prospective cohort of 275 patients with cirrhosis, 64% reported alcohol consumption and 14% had PEth $\ge 10\text{ ng/mL}$, including 50% of patients with presumed MASLD cirrhosis who reported drinking and 5–11% with occult alcohol exposure detected by PEth across aetiologies [@loomba2026peth]. In hospital discharge records, only clinically overt alcohol use disorder (AUD) sufficient to prompt diagnostic coding is captured, with sensitivity below 45% across demographic strata and lowest among women (22.4%) [@williams2022aud_ehr]. In a cohort where every patient is metabolically unwell by definition, failure to record alcohol does not leave an empty aetiological field—it defaults the patient into a metabolic phenotype.
+
+Crucially, administrative data cannot establish individual drinking quantities retrospectively—any more than a single biomarker measurement captures lifetime intake—and inferring an AUD-related signature from clinical records poses a methodological hazard if the model relies on cirrhosis or hepatic decompensation to identify uncoded drinkers, risking circular relabelling of advanced liver disease. Here, we operationalise **subclinical AUD (sAUD)** strictly as a population-level, extrahepatic **AUD-related clinical profile** among patients lacking an official AUD code. Across a nationwide cohort of `r n_cohort` adults with exclusive T2D coding over 2011–2020, we map multi-aetiological overlap without artificial hierarchy, deploy an extrahepatic, leakage-audited positive-unlabelled (PU) machine-learning framework anchored on a model-independent temporal coding-drift floor under TRIPOD+AI guidance [@collins2024tripodai], and contrast trajectories toward incident HCC versus hepatic decompensation.
+
+\newpage
+
+# Methods
+
+## Data source, study population, and follow-up
+
+We used the French National Hospital Discharge Database (*Programme de Médicalisation des Systèmes d’Information*, PMSI), which exhaustively captures all public and private acute, day-case, and post-acute hospitalisations across France under universal health coverage, linked longitudinally via unique pseudonymised patient identifiers [@Schwarzinger_2017_burden_aud]. PMSI diagnostic coding has high specificity for primary liver cancer and mortality [@Schwarzinger2017_HCV].
+
+From `r n_input` individuals with any diabetes code (ICD-10 E10–E14) between 2011 and 2020, we restricted inclusion to adults ($\ge 18$ years) with exclusive T2D coding (ICD-10 E11) and zero records of type 1 (E10), malnutrition-related (E12), other specified (E13), or unspecified (E14) diabetes throughout their longitudinal trajectory ([Supplementary Figure S1]{.mark}). Excluding E13 prevents mechanical enrichment for pancreatogenic diabetes secondary to chronic alcoholic pancreatitis, while excluding E10/E14 eliminates insulin-treated type 1 misclassification. To ensure incident outcome ascertainment given the preclinical lead time of HCC, patients with any HCC diagnosis or treatment code during 2011–2013 were excluded (3-year washout), yielding `r n_after_washout` adults. Requiring strictly positive observed follow-up after cohort entry produced the primary analytic cohort of `r n_cohort` adults with `r n_hcc` incident HCC cases ([Supplementary Table S1]{.mark}).
+
+All survival analyses used age as the timescale with delayed entry at the age of cohort entry [@Thiebaut2004]. Patients were followed until first incident HCC, HCC-free death or transition to palliative care (ICD-10 Z51.5), or December 31, 2020, whichever occurred first. The study was approved by the *Institut National des Données de Santé* (INDS, registration 917240) and authorised by the *Commission Nationale de l’Informatique et des Libertés* (CNIL, DR-2017-404), with informed consent waived for pseudonymised national data.
+
+## Exposures, multi-aetiological overlap, and covariates
+
+Recorded AUD was defined from ICD-10 codes for alcohol-attributed somatic conditions and mental or behavioural disorders due to alcohol (F10.1–F10.9, K70, K85.2, K86.0, G31.2, I42.6, and related codes; [Supplementary Table S1]{.mark}) [@Schwarzinger_2017_burden_aud]. Because administrative records cannot verify individual ethanol consumption, the target estimand of our latent-exposure framework is **subclinical AUD (sAUD)**—defined strictly as an **AUD-related clinical profile** among uncoded patients that shares the extrahepatic comorbidity and premature-onset signature of coded AUD without having crossed the clinical threshold for diagnostic coding. Consistent with biomarker-based screening instruments such as PEth, sAUD candidacy represents a probabilistic exposure signature at the population level rather than proof of alcohol intake in any individual patient.
+
+Viral hepatitis (chronic hepatitis B, C, or D), other chronic liver diseases (autoimmune, cholestatic, genetic, or vascular), and metabolic syndrome (defined as $\ge 2$ of obesity, hypertension, and hyperlipidaemia) [@rinella2023nomenclature; @tilg2026masld] were ascertained from ICD-10 codes. Comorbidity burden was summarised with the Quan–Charlson index [@quan2011charlson] and socioeconomic deprivation with quintiles of the French ecological deprivation index (FDep) [@rey2009fdep]. Missing deprivation values were retained as an explicit unknown category without covariate imputation.
+
+To avoid obscuring multifactorial disease, we evaluated incident HCC using two complementary representations: (1) a **non-hierarchical multi-aetiological overlap** classification counting all concurrent combinations of coded AUD, metabolic syndrome, viral hepatitis, and other chronic liver disease; and (2) a mutually exclusive baseline driver assignment (coded AUD; viral/other liver disease; metabolic-only [MASLD]; or none identified) for direct comparison with traditional single-cause reporting.
+
+## Extrahepatic PU learning and partial-identification bounds
+
+Because hospital records observe clinical AUD coding ($Y=1$) rather than underlying AUD-related clinical status ($E=1$), uncoded patients ($Y=0$) comprise a mixture of unexposed individuals ($Y=0, E=0$) and unrecorded patients with AUD-related clinical profiles ($Y=0, E=1$) that we call subclinical AUD (sAUD). To estimate latent sAUD propensity without liver-disease circularity, our primary classifier (**V4b_early_all**) was trained using gradient-boosted decision trees (XGBoost; 5-fold stratified out-of-fold [OOF] predictions) exclusively on **extrahepatic** baseline features and diagnostic earliness indicators: sex, age at entry, smoking, obesity, hypertension, hyperlipidaemia, deprivation quintiles, and 19 continuous age-at-first-diagnosis earliness scores capturing premature onset of extrahepatic alcohol-associated comorbidities relative to cohort entry. **All liver-related variables—including cirrhosis, hepatic decompensation, viral hepatitis, other liver diseases, Charlson score, and follow-up duration—were strictly excluded from model training.** Six sensitivity classifiers progressively restoring or removing feature blocks tested robustness ([Supplementary Methods]{.mark}).
+
+Because machine-learning scores trained on coded patients can overestimate occult prevalence if coded cases represent more severe clinical presentations than uncoded ones, we bounded the uncoded sAUD fraction between a conservative lower floor and an exploratory model-based upper ceiling (Supplementary Methods) [@elkan2008pu; @bekker2020pusurvey]. To establish a model-free lower bound, we leveraged a natural clinical coding shift: between 2011 and 2019, index-admission AUD coding among adults with T2D roughly doubled in both sexes (from 2.8% to 4.6% in men and 1.1% to 1.9% in women; ([Supplementary Figure S4]{.mark}), during a decade when national surveys documented declining per-capita alcohol consumption in France (from 11.7 to 10.5 L pure alcohol between 2017 and 2021) [@andler2024alcohol]. Assuming true alcohol exposure did not increase over this period, the gap between early under-coding and the later plateau establishes a minimum uncoded sAUD fraction of `r fmt_p(drift_floor, 1)`% (`r fmt_p(sc_hb$hidden_lower[sc_hb$sex=="Male"]*100, 1)`% in men; `r fmt_p(sc_hb$hidden_lower[sc_hb$sex=="Female"]*100, 1)`% in women) without relying on any predictive model. Conversely, rescaling out-of-fold classifier scores against coded positives yielded an upper bound ($\pi_C$), which we verified against an independent, non-modelled age-distribution ceiling accounting for viral hepatitis ([Supplementary Tables S3–S4]{.mark}). Finally, we estimated the clinical recording sensitivity of AUD ($c_{\text{sex}}$)—the proportion of all true underlying AUD cases captured by hospital coding—separately in men and women.
+
+## Competing liver trajectories, attributable fractions, and prospective validation
+
+To contrast disease presentation, we modelled four mutually exclusive first events on the age timescale: incident HCC, HCC-free decompensated cirrhosis (variceal bleeding, ascites, hepatic encephalopathy, hepatorenal/hepatopulmonary syndrome, or jaundice), liver-event-free death, and administrative censoring ([Supplementary Table S2]{.mark}). Among patients experiencing a first liver event (HCC vs decompensation), logistic regression estimated the **trajectory routing odds ratio** comparing hidden sAUD candidates against coded AUD.
+
+Population attributable fractions (PAFs) for HCC and decompensation were estimated from cause-specific Cox models with an alcohol $\times$ concomitant liver disease interaction term, deliberately omitting cirrhosis and decompensation as causal mediators. Uncertainty in latent status was propagated across $M=20$ multiple imputations drawn from the calibrated posterior $P(E=1 \mid Y=0, \mathbf{x})$ under both the design-based floor and PU upper bound, pooled via Rubin’s rules [@rubin1987mi]. Additive-scale synergy was quantified using the relative excess risk due to interaction (RERI) [@vanderweele2014interaction] and verified with Fine–Gray subdistribution hazard models [@fine1999subdistribution].
+
+Finally, among patients uncoded for AUD at baseline, we validated the extrahepatic sAUD score prospectively against the 10-year cumulative incidence of receiving a first official AUD code (log-rank test, Harrell’s C-index, and decile calibration) and fitted a **time-varying Cox model** updating official AUD status (`aud_tv`) at the exact date of first coding alongside baseline sAUD candidacy and time-updated cirrhosis/decompensation. Reporting adhered to STROBE, TRIPOD+AI [@collins2024tripodai], and GATHER guidelines ([Supplementary Tables S18–S20]{.mark}). Analyses were conducted in R 4.6.0.
+
+---
+
+# Results
+
+## Cohort characteristics and multi-aetiological overlap in HCC
+
+Among `r n_cohort` adults with exclusive T2D coding (median age 67 years [IQR 58–77]; 45.2% women; median follow-up 5 years [IQR 3–8]), `r n_hcc` (`r pct_hcc`%) developed incident HCC and `r n_deaths` (18.9%) died without HCC ([Table 1; Supplementary Figure S1]{.mark}). Overall HCC incidence was `r inc_all` per 1,000 person-years, with a 4.7-fold higher rate in men than women (`r inc_m` vs `r inc_f`; [Table 2]{.mark}). Across mutually exclusive baseline categories, HCC incidence was highest for coded AUD (`r inc_aud` per 1,000 person-years) and viral/other liver disease (`r inc_liv`), compared with `r inc_met` for metabolic-only (MASLD) and `r inc_non` for no recorded driver ([Figure 1]{.mark}).
+
+When all recorded aetiologies were evaluated simultaneously without hierarchy across the `r n_hcc` HCC cases, marginal prevalences were `r fmt_p(sh$marginal_prevalence$alcohol, 1)`% for coded AUD, `r fmt_p(sh$marginal_prevalence$metabolic, 1)`% for metabolic syndrome, `r fmt_p(sh$marginal_prevalence$viral, 1)`% for viral hepatitis B/C/D, and `r fmt_p(sh$marginal_prevalence$other_liver, 1)`% for other chronic liver diseases. Overall, **`r pct_multi`% ($n = `r n_multi`$) of all HCCs occurred in patients with $\ge 2$ concurrent recorded drivers** (`r pct_k2`% with two; `r pct_k3`% with three; [Supplementary Table S10]{.mark}). The single most common clinical presentation was **concurrent alcohol plus metabolic syndrome (MetALD profile; `r pct_metald`%, $n = `r n_metald`$)**, exceeding coded alcohol alone (`r pct_alc_only`%, $n = `r n_alc_only`$), metabolic syndrome alone (`r pct_met_only`%, $n = `r n_met_only`$), and no recorded driver (`r pct_none_rec`%, $n = `r n_none_rec`$).
+
+## Female under-recording and partial-identification bounds
+
+Among the `r n_nonaud_hcc` HCC cases without a coded AUD diagnosis, the temporal increase in index coding between 2011 and 2019 established a design-based minimum hidden-sAUD floor of **`r fmt_p(drift_floor, 1)`%** overall (`r fmt_p(sc_hb$hidden_lower[sc_hb$sex=="Male"]*100, 1)`% in men; `r fmt_p(sc_hb$hidden_lower[sc_hb$sex=="Female"]*100, 1)`% in women; [Table 3]{.mark}). Exploratory PU estimation yielded an upper class prior $\pi_C$ of `r pi_m`% (95% CI `r pi_m_ci`) in men and `r pi_f`% (95% CI `r pi_f_ci`) in women. In viral-sensitivity triangulation, excluding viral hepatitis ($n = `r fmt_n(sb$n_nonAUD_nonviral[sb$stratum=="Overall"])`$ non-AUD, non-viral HCCs) left a substantial age-mixture ceiling of `r fmt_p(sb$pi_upper_nonviral[sb$stratum=="Overall"]*100, 1)`% overall and `r fmt_p(sb$pi_upper_nonviral[sb$stratum=="Female"]*100, 1)`% in women, confirming that unexplained early-onset HCC was not accounted for by unrecorded viral hepatitis ([Supplementary Tables S3–S4]{.mark}).
+
+Crucially, estimated clinical recording sensitivity ($c_{\text{sex}}$) among alcohol-linked HCCs was markedly lower in women than in men (**`r c_f`% [95% CI `r c_f_ci`] vs `r c_m`% [95% CI `r c_m_ci`]**, non-overlapping CIs; [Table 3]{.mark}). Thus, fewer than one in four women with alcohol-associated HCC had an AUD code recorded, indicating that part of the apparent male predominance in alcohol-associated HCC reflects differential clinical ascertainment rather than proven differences in underlying alcohol consumption.
+
+## Extrahepatic classifier performance and phenotype of the sAUD profile
+
+Trained solely on non-hepatic baseline features and diagnostic earliness without cirrhosis or liver-disease predictors, the primary extrahepatic classifier achieved a 5-fold OOF AUC of **`r auc_oof`**. At the upper threshold $\pi_C$, `r n_hid_hcc` of the `r n_nonaud_hcc` uncoded HCC cases (and `r n_hid_coh` uncoded cohort members) exhibited an sAUD-related clinical profile ([Supplementary Table S5]{.mark}).
+
+Although liver variables were withheld from model training, HCC cases with an sAUD profile closely mirrored coded AUD cases in age at cancer diagnosis—presenting at a median of **`r prof_hid$age` years** versus **`r prof_aud$age` years** for coded AUD, a full **decade earlier than residual non-AUD HCC cases (`r prof_res$age` years)** ([Supplementary Table S5]{.mark}). Hidden sAUD HCC cases also showed uninjected enrichment for cirrhosis (`r fmt_p(prof_hid$cirr, 1)`% vs `r fmt_p(prof_res$cirr, 1)`% in residual cases), viral hepatitis (`r fmt_p(prof_hid$viral, 1)`% vs `r fmt_p(prof_res$viral, 1)`%), smoking (`r fmt_p(prof_hid$smoke, 1)`% vs `r fmt_p(prof_res$smoke, 1)`%), and metabolic syndrome (`r fmt_p(prof_hid$metab, 1)`% vs `r fmt_p(prof_res$metab, 1)`%). SHAP clustering separated the sAUD profile into two clinical sub-phenotypes: a smoking-metabolic subtype ($n = `r fmt_n(sd$shap_subtypes$n[1])`$; 100% smokers, `r fmt_p(sd$shap_subtypes$metab[1], 1)`% metabolic syndrome, median age `r sd$shap_subtypes$age[1]` years) and a non-smoking metabolic-cirrhotic subtype ($n = `r fmt_n(sd$shap_subtypes$n[2])`$; 0% smokers, `r fmt_p(sd$shap_subtypes$cirr[2], 1)`% cirrhosis, `r fmt_p(sd$shap_subtypes$metab[2], 1)`% metabolic syndrome, median age `r sd$shap_subtypes$age[2]` years; [Supplementary Figure S5]{.mark}).
+
+Across the entire cohort ($N = `r n_cohort`$), baseline sAUD candidacy predicted incident HCC with an adjusted hazard ratio (aHR) of **`r fmt_p(hr_hid_unadj$HR, 2)` (95% CI `r fmt_p(hr_hid_unadj$lo95, 2)`–`r fmt_p(hr_hid_unadj$hi95, 2)`)** before cirrhosis adjustment and **`r fmt_p(hr_hid_adj$HR, 2)` (95% CI `r fmt_p(hr_hid_adj$lo95, 2)`–`r fmt_p(hr_hid_adj$hi95, 2)`)** after adjusting for cirrhosis and decompensation (`r sd$shrinkage_pct`% log-HR attenuation, demonstrating both cirrhosis-mediated and direct risk; [Supplementary Table S9]{.mark}). Across sensitivity models, removing all liver variables (`V3_no_liver`, `V4_bool_base`, `V4b_early_all`) preserved discrimination (AUC 0.777–0.790) and post-cirrhosis excess risk (aHR 1.10–1.33), whereas stripping smoking and metabolic variables (`V4e_pure_aa_no_smk`, AUC 0.734) still identified an early-onset HCC phenotype (median age 68 vs 80 years) but abolished excess cohort-wide hazard (aHR 0.97 [0.92–1.03]), underscoring that hepatocarcinogenic synergy in T2D depends on metabolic and tobacco co-exposure ([Supplementary Table S6]{.mark}).
+
+## Reclassified HCC burden, attributable fractions, and synergy
+
+Incorporating the sAUD profile shifted the descriptive case-mix of the `r n_hcc` HCCs ([Figure 2; Supplementary Table S10]{.mark}). Beyond the `r pct_aud_hcc`% ($n = `r n_aud_hcc`$) with coded AUD, occult sAUD accounted for **`r pct_hid_alloc`% ($n = `r n_hid_alloc`$)** under model allocation (raising total alcohol-associated HCC to **`r pct_tot_alc_model`%**, or **`r pct_tot_alc_floor`%** under the design-based floor), reducing cases attributed solely to MASLD from `r fmt_p(sa$case_mix$pct[sa$case_mix$driver=="Metabolic only (MASLD)"], 1)`% to `r fmt_p(se$case_mix$pct[se$case_mix$category=="Metabolic only (MASLD)"], 1)`% ($n = `r fmt_n(se$case_mix$n[se$case_mix$category=="Metabolic only (MASLD)"])`$) and cryptogenic HCC from `r fmt_p(sa$case_mix$pct[sa$case_mix$driver=="None identified"], 1)`% to `r fmt_p(se$case_mix$pct[se$case_mix$category=="None identified"], 1)`% ($n = `r fmt_n(se$case_mix$n[se$case_mix$category=="None identified"])`$).
+
+In Rubin-pooled multiple-imputation Cox models ([Table 4; Supplementary Table S11]{.mark}), correcting for uncoded exposure attenuated the per-patient aHR of alcohol from `r fmt_p(se$hr_table$HR[se$hr_table$model=="Naive (coded AUD only)" & se$hr_table$term=="Alcohol"], 2)` (95% CI 14.33–15.49; naive coded model) to **`r fmt_p(se$hr_table$HR[se$hr_table$model=="Corrected LOWER (drift floor)" & se$hr_table$term=="Alcohol"], 2)` (6.82–8.61)** at the design-based floor and **`r fmt_p(se$hr_table$HR[se$hr_table$model=="Corrected UPPER (de-biased PU)" & se$hr_table$term=="Alcohol"], 2)` (3.34–4.26)** at the PU upper bound, reflecting dilution of extreme clinical severity by subclinical profiles. Because higher exposure prevalence offset lower per-patient relative risk, the population attributable fraction (PAF) of alcohol for HCC remained stable at **`r paf_hcc_low`% (Monte-Carlo SD `r paf_hcc_low_sd`%)** at the floor and **`r paf_hcc_up`% (SD `r paf_hcc_up_sd`%)** at the upper bound (vs `r paf_hcc_naive`% naive), nearly four-fold higher than all viral and other liver diseases combined (`r fmt_p(se$af_table$est[se$af_table$model=="Corrected LOWER (drift floor)" & se$af_table$estimand=="liver"]*100, 1)`%–`r fmt_p(se$af_table$est[se$af_table$model=="Corrected UPPER (de-biased PU)" & se$af_table$estimand=="liver"]*100, 1)`%). Alcohol and concomitant liver disease exhibited strong supra-additive synergy on HCC (joint aHR 43.48 vs 14.90 for alcohol alone and 11.02 for liver disease alone; RERI 18.56 [95% CI 14.17–22.95] naive, 13.17 [95% CI 4.04–22.30] at the design-based floor, and 7.41 [95% CI 0.86–13.96] at the PU upper bound; [Supplementary Table S12 and Figure S6]{.mark}), confirmed in Fine–Gray competing-risk models ([Supplementary Table S13]{.mark}).
+
+## Divergent clinical trajectories: HCC versus hepatic decompensation
+
+Evaluating HCC and HCC-free decompensated cirrhosis as competing first events revealed a striking divergence between coded AUD and the subclinical sAUD profile ([Supplementary Tables S2, S14, and S15]{.mark}). In coded AUD, hepatic decompensation occurred more frequently than HCC (`r fmt_n(inc_g_aud$decomp)` vs `r fmt_n(inc_g_aud$HCC)` first events; incidence **`r fmt_p(inc_g_aud$inc_decomp_per1000py, 2)` vs `r fmt_p(inc_g_aud$inc_HCC_per1000py, 2)` per 1,000 person-years**), and the alcohol PAF for decompensation reached **`r paf_dec_low`% (floor)** to **`r paf_dec_up`% (upper bound)** versus `r paf_hcc_low`%–`r paf_hcc_up`% for HCC.
+
+Conversely, among hidden sAUD candidates, **incident HCC outnumbered inaugural decompensation (`r fmt_n(disp_hid$HCC)` vs `r fmt_n(disp_hid$decomp)` first events; `r fmt_p(disp_hid$pct_HCC, 2)`% vs `r fmt_p(disp_hid$pct_decomp, 2)`%)**. Restricted to patients experiencing a first liver event, coded AUD patients were heavily routed toward decompensation (OR for HCC vs decompensation = `r fmt_p(or_coded_vs_hid, 2)`, 95% CI `r fmt_p(sg$routing_OR$lo95[1], 2)`–`r fmt_p(sg$routing_OR$hi95[1], 2)`), meaning **hidden sAUD candidates had `r or_hid_vs_coded`-fold higher odds (95% CI `r or_hid_lo`–`r or_hid_hi`) of presenting initially with HCC rather than decompensation**.
+
+## Prospective validation over 10 years
+
+Among patients without an AUD code at baseline, those flagged by the extrahepatic model as having an sAUD profile accrued official hospital AUD diagnoses at more than four times the rate of residual unflagged patients over follow-up (log-rank $\chi^2 = `r fmt_n(sf$logrank$chisq)`$, $p < 0.0001$; **`r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="sAUD candidate" & sf$time_to_aud_chk$time==2], 2)`% vs `r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="Residual non-AUD" & sf$time_to_aud_chk$time==2], 2)`% at 2 years, `r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="sAUD candidate" & sf$time_to_aud_chk$time==5], 2)`% vs `r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="Residual non-AUD" & sf$time_to_aud_chk$time==5], 2)`% at 5 years, and `r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="sAUD candidate" & sf$time_to_aud_chk$time==8], 2)`% vs `r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="Residual non-AUD" & sf$time_to_aud_chk$time==8], 2)`% at 8 years**; [Supplementary Figure S7]{.mark}). Baseline scores discriminated future AUD coding with Harrell’s C of 0.81 and monotonic decile calibration, while the persistent gap between predicted propensity and observed coding quantified ongoing under-recording ([Supplementary Table S17 and Figure S8]{.mark}). In a time-varying Cox model updating official AUD status at the date of first coding (`aud_tv` aHR `r fmt_p(tv_aud$HR, 2)`, 95% CI `r fmt_p(tv_aud$lo95, 2)`–`r fmt_p(tv_aud$hi95, 2)`) and adjusting for time-updated cirrhosis (aHR `r fmt_p(tv_cirr$HR, 1)`) and decompensation, baseline sAUD candidacy remained an independent predictor of HCC (**aHR `r fmt_p(tv_saud$HR, 2)`, 95% CI `r fmt_p(tv_saud$lo95, 2)`–`r fmt_p(tv_saud$hi95, 2)`**; [Supplementary Table S16]{.mark}).
+
+\newpage
+
+# Discussion
+
+In this nationwide cohort of `r n_cohort` adults with exclusive T2D coding, accounting for both coded AUD and subclinical AUD-related clinical profiles (*sAUD*) establishes alcohol as the dominant modifiable driver of HCC, responsible for half of the population attributable burden even under a conservative, model-independent floor (`r paf_hcc_low`% vs `r paf_hcc_up`% under the de-biased PU bound, increasing overall alcohol involvement in HCC from `r pct_aud_hcc`% to `r pct_tot_alc_floor`–`r pct_tot_alc_model`%). More importantly for hepatology practice, our findings reveal why occult alcohol exposure in T2D goes unrecognised until tumour diagnosis: unlike clinically overt coded AUD—which predominantly precipitates hepatic decompensation (PAF `r paf_dec_low`–`r paf_dec_up`%)—the subclinical *sAUD* phenotype follows an **HCC-predominant clinical trajectory** (trajectory routing odds ratio `r or_hid_vs_coded`, 95% CI `r or_hid_lo`–`r or_hid_hi`), presenting a full decade earlier than residual non-AUD HCC (median age `r prof_hid$age` vs `r prof_res$age`) without triggering the decompensation events that ordinarily prompt hepatology referral and diagnostic coding.
+
+These results directly inform the operationalisation of the 2023 SLD nomenclature [@rinella2023nomenclature; @tilg2026masld]. Over one-third (`r pct_multi`%) of all HCCs in T2D arose in patients carrying at least two concurrent recorded risk factors, with combined alcohol and metabolic dysfunction (MetALD) representing the single largest aetiological subgroup (`r pct_metald`%) even before accounting for uncoded drinking. Because every adult with T2D satisfies the cardiometabolic criterion for SLD by default, unrecorded alcohol consumption silently inflates the apparent MASLD and cryptogenic HCC pools, reclassifying `r pct_hid_alloc`% of all incident HCCs when *sAUD* phenotypes are accounted for. Our population-level estimates align closely with prospective biomarker studies demonstrating the limits of self-reported alcohol history in steatotic liver disease [@staufer2022etg; @vaz2025peth;@loomba2026peth]. In a recent prospective cohort of 275 patients with cirrhosis, 64% reported alcohol consumption and 14% had blood phosphatidylethanol (PEth) $\ge 10\text{ ng/mL}$, including half of those classified as MASLD who reported drinking and 5–11% across aetiologies exhibiting occult drinking on PEth despite denying intake [@loomba2026peth]. At a nationwide scale, our extrahepatic *sAUD* classifier (`V4b_early_all`, 5-fold out-of-fold AUC `r auc_oof`) captures the administrative counterpart of this subclinical phenomenon. Furthermore, contrasting `V4b_early_all` with the extreme sensitivity variant (excluding smoking and metabolic traits (AUC 0.734, median age at HCC 68 years; cohort-wide aHR 0.97, 95% CI 0.92–1.03), demonstrates), demonstrates that excess HCC risk emerges through biological synergy when metabolic dysfunction and tobacco use coexist alongside the occult alcohol signature [@cusi2025ada; @celsa2025metald; @lei2025mechanisms; @martiaguado2024; @cho2023korea; @zhou2026synergy].
+
+Our sex-stratified findings highlight a major clinical blind spot. Among patients who developed alcohol-associated HCC, clinical recording sensitivity captured only `r c_f`% (95% CI `r c_f_ci`) of women compared with `r c_m`% (95% CI `r c_m_ci`) of men, even though the estimated latent *sAUD* fraction among non-coded cases was virtually identical (`r pi_f`% vs `r pi_m`%), aligning with Veterans Health Administration data showing lowest AUD coding sensitivity in women [@williams2022aud_ehr]. While national survey data indicate that heavy episodic drinking has risen among middle-aged women in France [@andler2024alcohol], our recording-sensitivity decomposition proves that clinicians document alcohol far less completely in women than in men. Consequently, part of the historical male predominance in alcohol-associated liver cancer reflects diagnostic under-ascertainment rather than biological protection or absence of exposure.
+
+Three practical imperatives follow for clinical hepatology, diabetology, and trial design:
+
+1. **Routine structured alcohol screening in T2D:** Clinicians should not rely on clinical stigmata of alcohol dependence or hepatic decompensation to suspect alcohol exposure in diabetic patients. Brief validated tools (AUDIT-C) should be administered systematically in diabetes and liver clinics, supplemented by direct alcohol biomarkers (blood PEth or hair ethyl glucuronide) in patients with T2D and elevated non-invasive fibrosis scores (such as FIB-4) labelled as MASLD [@cusi2025ada; @staufer2022etg; @vaz2025peth; @loomba2026peth; @chen2026holistic].
+2. **Alcohol-aware HCC risk stratification:** Current guidelines target biannual ultrasound surveillance primarily to patients with cirrhosis [@singal2023aasld]. Because patients with an *sAUD* profile develop HCC 10 years earlier than residual non-AUD patients—with lower rates of coded cirrhosis (`r fmt_p(prof_hid$cirr, 1)`% vs `r fmt_p(prof_aud$cirr, 1)`% in coded AUD) and without prior decompensation—identifying concurrent alcohol and smoking in T2D defines a high-risk MetALD phenotype warranting heightened vigilance [@chen2026holistic].
+3. **Objective alcohol ascertainment in MASLD/MASH clinical trials:** With resmetirom and semaglutide entering clinical practice and multiple phase 3 MASH trials underway [@Cobbold_2026_MASH_trials; @tilg2026masld], enrolling patients with T2D based on self-reported alcohol history alone risks substantial MetALD contamination. Because occult alcohol accelerates fibrosis and liver events independently of metabolic therapy, unmeasured drinking will dilute treatment efficacy and distort safety signals unless baseline and longitudinal PEth testing is incorporated [@cusi2025ada; @loomba2026peth].
+
+Strengths of this study include nationwide coverage of `r n_cohort` exclusive T2D adults, strict exclusion of non-E11 diabetes codes (eliminating pancreatogenic diabetes bias from ICD-10 E13), complete removal of liver variables, Charlson score, and follow-up duration from the primary classifier (`V4b_early_all`) to prevent circularity [@collins2024tripodai; @Schwarzinger_2017_burden_aud], partial-identification bounding anchored on a model-independent temporal drift floor (`r fmt_p(drift_floor, 1)`%), and 10-year prospective validation showing a >4-fold higher future AUD coding rate (`r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="sAUD candidate" & sf$time_to_aud_chk$time==8], 1)`% vs `r fmt_p(sf$time_to_aud_chk$pct_coded[sf$time_to_aud_chk$grp=="Residual non-AUD" & sf$time_to_aud_chk$time==8], 1)`% at 8 years) alongside an independent time-updated HCC hazard ratio (`r fmt_p(tv_saud$HR, 2)`, 95% CI `r fmt_p(tv_saud$lo95, 2)`–`r fmt_p(tv_saud$hi95, 2)`). Limitations warrant note. First, administrative discharge records cannot prove individual alcohol consumption, nor quantify lifetime ethanol intake in grams per day; just as blood PEth detects recent biochemical exposure without establishing cumulative dose, our *sAUD* classifier identifies a population-level AUD-related clinical profile rather than an individual diagnosis, and upper PU estimates rely on the untestable selected-completely-at-random (SCAR) assumption [@elkan2008pu; @bekker2020pusurvey], which is why all primary conclusions are anchored on the model-independent floor. Second, hospital discharge records capture inpatient and specialist outpatient morbidity rather than mild primary-care-managed comorbidities [@mallet2022burden; @quan2011charlson], and coding practices reflect the French healthcare system, warranting external validation combining electronic health record phenotypes with direct biomarkers (PEth) in outpatient T2D cohorts [@vaz2025peth; @loomba2026peth].
+
+In conclusion, a subclinical AUD-related clinical profile in T2D is common, disproportionately unrecorded in women, and clinically distinct from overt coded AUD—bypassing inaugural decompensation to present a decade earlier as HCC within a MetALD phenotype. Routine alcohol screening and biomarker verification in diabetes care and MASLD trials are essential to close this diagnostic gap.
+
+\newpage
+
+# Legends to figures
+
+**Figure 1. Cumulative incidence and incidence rates of hepatocellular carcinoma (HCC) across mutually exclusive baseline driver categories.** **(A)** Sex-stratified Aalen–Johansen cumulative incidence functions on the age timescale with delayed entry across the exclusive type 2 diabetes (T2D) cohort ($n = 2,350,526$; $14,732$ incident HCCs), treating HCC-free death or transition to palliative care as competing events. **(B)** Cause-specific HCC incidence rates per 1,000 person-years (with 95% confidence intervals) by recorded baseline driver and sex. AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma; MASLD, metabolic dysfunction-associated steatotic liver disease.
+
+**Figure 2. Multi-aetiological overlap and reclassified HCC case-mix incorporating subclinical alcohol use disorder (sAUD).** **(A)** Non-hierarchical combinations of concurrent recorded drivers across all $14,732$ incident HCC cases under the 2023 steatotic liver disease nomenclature, showing that $36.6\%$ harbour $\ge 2$ concurrent drivers led by combined alcohol and metabolic dysfunction (MetALD, $25.0\%$). **(B)** Reclassified descriptive case-mix allocating $11.3\%$ ($n = 1,665$) of incident HCCs to model-flagged sAUD (raising total alcohol involvement from $56.0\%$ to $67.3\%$, or $60.9\%$ under the design-based floor) and reducing cases attributed solely to MASLD or cryptogenic categories. AUD, alcohol use disorder; HCC, hepatocellular carcinoma; MASLD, metabolic dysfunction-associated steatotic liver disease; MetALD, metabolic dysfunction and alcohol-associated liver disease; sAUD, subclinical alcohol use disorder.
+
+**Figure 3. Divergent first-event liver trajectories toward incident hepatocellular carcinoma (HCC) versus HCC-free hepatic decompensation.** Cumulative proportion of patients experiencing incident HCC versus HCC-free decompensated cirrhosis as their first competing liver event across baseline exposure groups (coded AUD, model-flagged sAUD candidates, and residual non-AUD patients). Among patients experiencing a first liver event, hidden sAUD candidates present predominantly with inaugural HCC rather than prior decompensation (trajectory routing odds ratio $2.80$, $95\%$ CI $2.60$–$3.02$ compared with coded AUD). AUD, alcohol use disorder; CI, confidence interval; HCC, hepatocellular carcinoma; sAUD, subclinical alcohol use disorder.
+
+\newpage
+
+# Tables
+
+## Table 1. Baseline characteristics of the nationwide exclusive T2D cohort by mutually exclusive recorded driver category
+
+```{r table1}
+t1 <- sa$table1
+colnames(t1) <- c("Variable",
+                  paste0("Overall (N=", n_cohort, ")"),
+                  "Coded AUD",
+                  "Liver disease (viral/other)",
+                  "Metabolic only (MASLD)",
+                  "None identified",
+                  "max |SMD|")
+kable(t1[-1, ], row.names = FALSE, align = c("l", "c", "c", "c", "c", "c", "c"))
+```
+
+## Table 2. Incident HCC rates per 1,000 person-years by mutually exclusive baseline driver and sex
+
+```{r table2}
+t2 <- sa$incidence
+colnames(t2) <- c("Recorded driver category", "Overall (95% CI)", "Men (95% CI)", "Women (95% CI)")
+kable(t2, row.names = FALSE, align = c("l", "c", "c", "c"))
+```
+
+## Table 3. Clinical recording sensitivity and partial-identification bounds for subclinical AUD among incident HCC cases, by sex
+
+```{r table3}
+t3 <- data.frame(
+  Sex = c("Men", "Women", "Overall"),
+  Coded_AUD_n = c(fmt_n(sc_pu$n_aud[1]), fmt_n(sc_pu$n_aud[2]), fmt_n(sum(sc_pu$n_aud))),
+  Uncoded_AUD_n = c(fmt_n(sc_pu$n_nonaud[1]), fmt_n(sc_pu$n_nonaud[2]), fmt_n(sum(sc_pu$n_nonaud))),
+  Recording_sensitivity = c(paste0(c_m, "% (", c_m_ci, ")"),
+                            paste0(c_f, "% (", c_f_ci, ")"),
+                            "—"),
+  Design_floor = c(paste0(fmt_p(sc_hb$hidden_lower[2]*100, 1), "%"),
+                   paste0(fmt_p(sc_hb$hidden_lower[1]*100, 1), "%"),
+                   paste0(fmt_p(drift_floor, 1), "%")),
+  PU_upper_prior = c(paste0(pi_m, "% (", pi_m_ci, ")"),
+                     paste0(pi_f, "% (", pi_f_ci, ")"),
+                     "—"),
+  Nonviral_age_ceiling = c(
+    paste0(fmt_p(sb$pi_upper_nonviral[2]*100, 1), "% (", fmt_p(sb$nv_lo[2]*100, 1), "-", fmt_p(sb$nv_hi[2]*100, 1), "%)"),
+    paste0(fmt_p(sb$pi_upper_nonviral[3]*100, 1), "% (", fmt_p(sb$nv_lo[3]*100, 1), "-", fmt_p(sb$nv_hi[3]*100, 1), "%)"),
+    paste0(fmt_p(sb$pi_upper_nonviral[1]*100, 1), "% (", fmt_p(sb$nv_lo[1]*100, 1), "-", fmt_p(sb$nv_hi[1]*100, 1), "%)")
+  )
+)
+colnames(t3) <- c("Sex", "HCC with coded AUD (n)", "HCC without coded AUD (n)",
+                  "Recording sensitivity c_sex (95% CI)", "Design-based hidden floor",
+                  "Extrahepatic PU prior pi_C (95% CI)", "Non-viral age-mixture ceiling (95% CI)")
+kable(t3, row.names = FALSE, align = c("l", "c", "c", "c", "c", "c", "c"))
+```
+
+## Table 4. Rubin-pooled adjusted hazard ratios (aHR) and population attributable fractions (PAF) for incident HCC and HCC-free decompensation
+
+```{r table4}
+get_hr <- function(mod, trm) {
+  r <- se$hr_table[se$hr_table$model == mod & se$hr_table$term == trm, ]
+  paste0(fmt_p(r$HR, 2), " (", fmt_p(r$lo95, 2), "-", fmt_p(r$hi95, 2), ")")
+}
+get_af <- function(df, mod, est) {
+  r <- df[df$model == mod & df$estimand == est, ]
+  sd_raw <- r$mc_sd[[1]]
+  sd_val <- if (is.null(sd_raw) || length(sd_raw) == 0 || is.na(sd_raw)) "—" else paste0(fmt_p(as.numeric(sd_raw)*100, 1), "%")
+  paste0(fmt_p(r$est*100, 1), "% (", sd_val, ")")
+}
+
+t4 <- data.frame(
+  Endpoint_Exposure = c(
+    "Incident HCC (n = 14,732) - Alcohol aHR (95% CI)",
+    "Incident HCC - Concomitant liver disease aHR (95% CI)",
+    "Incident HCC - Alcohol PAF, % (Monte-Carlo SD)",
+    "Incident HCC - Concomitant liver disease PAF, % (SD)",
+    "HCC-free decompensation (n = 13,349) - Alcohol PAF, % (SD)",
+    "HCC-free decompensation - Concomitant liver disease PAF, % (SD)"
+  ),
+  Naive = c(
+    get_hr("Naive (coded AUD only)", "Alcohol"),
+    get_hr("Naive (coded AUD only)", "Liver disease"),
+    get_af(se$af_table, "Naive (coded AUD only)", "alcohol"),
+    get_af(se$af_table, "Naive (coded AUD only)", "liver"),
+    get_af(sg$AF_decomp, "Naive (coded AUD only)", "alcohol"),
+    get_af(sg$AF_decomp, "Naive (coded AUD only)", "liver")
+  ),
+  Lower_bound = c(
+    get_hr("Corrected LOWER (drift floor)", "Alcohol"),
+    get_hr("Corrected LOWER (drift floor)", "Liver disease"),
+    get_af(se$af_table, "Corrected LOWER (drift floor)", "alcohol"),
+    get_af(se$af_table, "Corrected LOWER (drift floor)", "liver"),
+    get_af(sg$AF_decomp, "Corrected LOWER (drift floor)", "alcohol"),
+    get_af(sg$AF_decomp, "Corrected LOWER (drift floor)", "liver")
+  ),
+  Upper_bound = c(
+    get_hr("Corrected UPPER (de-biased PU)", "Alcohol"),
+    get_hr("Corrected UPPER (de-biased PU)", "Liver disease"),
+    get_af(se$af_table, "Corrected UPPER (de-biased PU)", "alcohol"),
+    get_af(se$af_table, "Corrected UPPER (de-biased PU)", "liver"),
+    get_af(sg$AF_decomp, "Corrected UPPER (de-biased PU)", "alcohol"),
+    get_af(sg$AF_decomp, "Corrected UPPER (de-biased PU)", "liver")
+  )
+)
+colnames(t4) <- c("Endpoint & Exposure", "Naive (coded AUD only)",
+                  "Corrected: design-based floor (11.1%)", "Corrected: extrahepatic PU upper bound")
+kable(t4, row.names = FALSE, align = c("l", "c", "c", "c"))
+```
+
+---
+
+# Figures
+
+```{r figure1, fig.cap="Figure 1. Cumulative incidence of hepatocellular carcinoma (HCC) across mutually exclusive baseline driver categories on the age timescale. Each patient in the exclusive type 2 diabetes cohort (n = 2,350,526) was assigned to a single mutually exclusive baseline driver category (coded alcohol use disorder [AUD]; viral or other chronic liver disease; metabolic-only [MASLD]; or no identified driver) and stratified by sex. Estimates were derived from Aalen–Johansen multi-state cumulative incidence functions using age as the timescale with delayed entry, treating HCC-free death or transition to palliative care as competing events. Curves for coded AUD and viral/other liver disease rise steeply with age—particularly in men—whereas the metabolic-only curve closely tracks the near-flat trajectory of patients with no identified driver.", out.width="100%"}
+knitr::include_graphics("../../Figures/Fig_A_burden_by_driver.png")
+
+```
+```{r figure2, fig.cap="Figure 2. Case-mix of incident HCC by dominant driver. Each cancer is assigned to one exclusive driver; the bar shows the percentage in each, with the alcohol segment split into coded and hidden parts. Because every cancer is counted once, the segments sum to 100% — unlike the attributable-fraction band (Table 4), which lets a single cancer be shared between alcohol and a second cause. The hidden segment plotted is the model-based allocation and is exploratory: it assigns 11.3% of cancers to uncoded alcohol, for an alcohol total of 67.3%. The design-based floor assigns 4.9%, for a total of 60.9%."}
+
+knitr::include_graphics("../../Figures/Fig_E_burden.png")
+
+```
+
+# Acknowledgements
+
+**Assistance with the study:** none.
+
+**Presentation:** none.
+
+# References

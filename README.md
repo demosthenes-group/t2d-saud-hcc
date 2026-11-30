@@ -55,6 +55,10 @@ environment variable at it.
 | Path | Description |
 |------|-------------|
 | `run_all.R` | Master script — runs the full pipeline end to end. |
+| `dictionary/icd10_ccam_code_dictionary.csv` | Single source of truth for all ICD-10 / CCAM codes (112 base conditions from the Burden_OH canonical dictionary + AUD-associated conditions of Table S1, Schwarzinger et al. 2018). MD5-locked in `R/00_setup.R`; contains no patient data. |
+| `R/00_setup.R`, `R/aud_conditions.R` | Packages, paths, locked dictionary, run option (`PREP_LAYERS`), helper listing the AUD-associated conditions by role. |
+| `R/file_preparation_duckdb.R`, `R/file_preparation.sql` | DuckDB extraction: every condition with age and date of onset; writes `dictionary/dictionary_audit.csv` and `Outputs/prep_metrics.json`. Run with `RUN_PREP=1` in `run_all.R`. |
+| `memory.md` | Decision journal and open decisions. |
 | `R/file_preparation.R` | Ingests the raw PMSI extract, tags stays against the code dictionary, aggregates to patient level, merges the death registry. |
 | `R/stage_0.R` | Cohort construction, washout, covariate derivation, STROBE flow. |
 | `R/stage_a.R` | Descriptive burden of HCC by driver; Table 1; cumulative incidence. |

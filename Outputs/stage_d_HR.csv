@@ -1,0 +1,5 @@
+model,label,HR,lo95,hi95
+"Unadjusted (cirrhosis/decomp excluded, as mediators)",Hidden sAUD candidate (vs residual non-AUD),1.21761680495073,1.15400862484706,1.28473102520781
+"Unadjusted (cirrhosis/decomp excluded, as mediators)",Coded AUD (vs residual non-AUD),14.2269573273519,13.5988981517227,14.8840231418786
+Sensitivity: adjusted for cirrhosis + decompensation,Hidden sAUD candidate (vs residual non-AUD),1.10303987476708,1.04475560235633,1.16457567930917
+Sensitivity: adjusted for cirrhosis + decompensation,Coded AUD (vs residual non-AUD),2.71161402805528,2.5696642734097,2.86140517001844

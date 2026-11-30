@@ -1,0 +1,7 @@
+model,estimand,est,mc_sd
+Naive (coded AUD only),alcohol,0.513150692181312,
+Naive (coded AUD only),liver,0.139098892907361,
+Corrected LOWER (drift floor),alcohol,0.501170107003814,0.0120091160474269
+Corrected LOWER (drift floor),liver,0.141424893480888,0.0074539401925882
+Corrected UPPER (de-biased PU),alcohol,0.5067158088327,0.0162775480458229
+Corrected UPPER (de-biased PU),liver,0.142251440953072,0.00631045009272454

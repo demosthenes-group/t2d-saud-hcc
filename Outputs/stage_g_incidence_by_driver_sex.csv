@@ -1,0 +1,9 @@
+driver,sex_f,n,person_years,inc_HCC_per1000py,inc_decomp_per1000py
+Alcohol (coded),0,139844,773584,8.57,10.4
+Alcohol (coded),1,34123,191153,3.2,11.56
+Liver disease (viral/other),0,23487,132579,6.77,2.83
+Liver disease (viral/other),1,18738,104708,3.48,3.93
+Metabolic only (MASLD),0,528803,3040593,0.68,0.23
+Metabolic only (MASLD),1,464982,2602026,0.2,0.24
+None identified,0,596275,2924212,0.67,0.19
+None identified,1,544274,2607904,0.19,0.16

@@ -1,0 +1,13 @@
+combo,N,pct
+Alcohol + Metabolic,3681,25
+Alcohol,3414,23.2
+Metabolic,2637,17.9
+None recorded,2504,17
+Viral,496,3.4
+Alcohol + Viral,361,2.5
+Other liver,293,2
+Alcohol + Metabolic + Viral,292,2
+Metabolic + Viral,278,1.9
+Metabolic + Other liver,270,1.8
+Alcohol + Metabolic + Other liver,265,1.8
+Alcohol + Other liver,241,1.6

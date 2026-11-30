@@ -1,0 +1,14 @@
+{
+  "run_timestamp": "2026-11-25 17:22:37.917233",
+  "dictionary": {
+    "path": "dictionary/icd10_ccam_code_dictionary.csv",
+    "md5": "051b5bfdf9a8c70c75a414a555b8c949",
+    "n_concepts": 135,
+    "layers": ["base", "audit", "core"]
+  },
+  "matching": {
+    "icd10": "prefix (diagnosis sources)",
+    "ccam": "exact"
+  },
+  "output": "Doc/t2d_ready_age_date_full.csv"
+}

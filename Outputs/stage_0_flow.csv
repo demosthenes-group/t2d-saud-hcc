@@ -1,0 +1,6 @@
+step,n,n_hcc
+Diabetes-code population (input file),3955245,
+T2D only (excl. type 1 / other diabetes),2909441,
+Adults (age >= 18),2883684,
+3-year washout (excl. progression <=2013),2863560,17740
+Analysis restriction: age_out > age_entry,2350526,14732

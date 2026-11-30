@@ -1,0 +1,13 @@
+outcome,model,estimand,est,mc_sd
+Decompensation,Corrected LOWER (drift floor),alcohol,0.721215363027465,0.00905295750826121
+Decompensation,Corrected UPPER (de-biased PU),alcohol,0.710353977312214,0.0102488609108719
+Decompensation,Naive (coded AUD only),alcohol,0.719952431719455,
+HCC,Corrected LOWER (drift floor),alcohol,0.501170107003814,0.0120091160474269
+HCC,Corrected UPPER (de-biased PU),alcohol,0.5067158088327,0.0162775480458229
+HCC,Naive (coded AUD only),alcohol,0.513150692181312,
+Decompensation,Corrected LOWER (drift floor),liver,0.0970349561087462,0.00626352356677117
+Decompensation,Corrected UPPER (de-biased PU),liver,0.10309944257118,0.00587130228814812
+Decompensation,Naive (coded AUD only),liver,0.077845484310492,
+HCC,Corrected LOWER (drift floor),liver,0.141424893480888,0.0074539401925882
+HCC,Corrected UPPER (de-biased PU),liver,0.142251440953072,0.00631045009272454
+HCC,Naive (coded AUD only),liver,0.139098892907361,
